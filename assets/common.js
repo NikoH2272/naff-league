@@ -58,8 +58,11 @@ const NAFF = (() => {
 
   async function loadData() {
     if (sb) {
-      try { return await fetchFromSupabase(); }
+      let timer;
+      const limit = new Promise((_, no) => { timer = setTimeout(() => no(new Error("tardó demasiado")), 8000); });
+      try { return await Promise.race([fetchFromSupabase(), limit]); }
       catch (err) { console.warn("Supabase no respondió, uso data.json:", err.message); }
+      finally { clearTimeout(timer); }
     }
     const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error("No se pudo cargar data.json");

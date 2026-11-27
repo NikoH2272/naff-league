@@ -16,7 +16,7 @@
 
 /* ── Barra inferior ─────────────────────────────────────────────── */
 @media (max-width: 1000px) {
-  body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body:has(.dock) { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   .dock {
     display: flex; position: fixed; z-index: 45; padding: 6px;
     left: max(10px, calc(50% - 260px)); right: max(10px, calc(50% - 260px));
@@ -136,7 +136,7 @@
 @keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.95); } }
 @keyframes row-in { from { opacity: 0; transform: translateY(14px); } }
 /* En móvil la barra inferior ya lleva a Historial e Inicio. */
-@media (max-width: 1000px) { .topbar .container > .btn { display: none; } }
+@media (max-width: 1000px) { body:has(.dock) .topbar .container > .btn { display: none; } }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .skeletons { display: grid; gap: 14px; }
 .skeleton {
