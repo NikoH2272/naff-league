@@ -67,8 +67,13 @@ create table if not exists naff_result_rows (
   kills      integer not null default 0,
   placement  integer not null default 0,
   penalty    integer not null default 0,
+  booyahs    integer not null default 0,
+  last_pos   integer not null default 0,   -- puesto en la última partida (desempate; 0 = sin dato)
   position   integer not null default 0
 );
+-- Bases creadas con una versión anterior:
+alter table naff_result_rows add column if not exists booyahs  integer not null default 0;
+alter table naff_result_rows add column if not exists last_pos integer not null default 0;
 
 -- ── Sponsors ─────────────────────────────────────────────────
 create table if not exists naff_sponsors (
@@ -91,6 +96,7 @@ alter table naff_result_rows   enable row level security;
 alter table naff_sponsors      enable row level security;
 
 -- Lectura pública
+grant select on naff_settings, naff_schedule, naff_result_groups, naff_result_rows, naff_sponsors to anon, authenticated;
 drop policy if exists "naff_read_settings" on naff_settings;
 create policy "naff_read_settings" on naff_settings      for select using (true);
 drop policy if exists "naff_read_schedule" on naff_schedule;
@@ -128,7 +134,8 @@ declare
   v_token text;
 begin
   select * into v_user from naff_staff_users where username = lower(trim(p_username));
-  if not found or v_user.password_hash <> crypt(p_password, v_user.password_hash) then
+  -- "is distinct from": con una clave NULL, "<>" daría NULL y dejaría entrar.
+  if not found or p_password is null or v_user.password_hash is distinct from crypt(p_password, v_user.password_hash) then
     raise exception 'Usuario o clave incorrectos';
   end if;
   v_token := encode(gen_random_bytes(32), 'hex');
@@ -246,7 +253,7 @@ begin
       declare j integer := 0;
       begin
         for v_r in select * from jsonb_array_elements(coalesce(v_g->'rows','[]')) loop
-          insert into naff_result_rows(id, group_id, team, kills, placement, penalty, position)
+          insert into naff_result_rows(id, group_id, team, kills, placement, penalty, booyahs, last_pos, position)
           values (
             (v_r->>'id')::uuid,
             (v_g->>'id')::uuid,
@@ -254,6 +261,8 @@ begin
             coalesce((v_r->>'kills')::integer, 0),
             coalesce((v_r->>'placement')::integer, 0),
             coalesce((v_r->>'penalty')::integer, 0),
+            coalesce((v_r->>'booyahs')::integer, 0),
+            coalesce((v_r->>'lastPos')::integer, 0),
             j
           );
           j := j + 1;
@@ -331,6 +340,7 @@ begin
   if p_password is not null then
     if length(p_password) < 6 then raise exception 'La clave debe tener al menos 6 caracteres'; end if;
     update naff_staff_users set role = p_role, password_hash = crypt(p_password, gen_salt('bf')) where id = p_id;
+    delete from naff_staff_sessions where user_id = p_id and token <> p_token;
   else
     update naff_staff_users set role = p_role where id = p_id;
   end if;
@@ -357,11 +367,12 @@ begin
   select user_id into v_user_id from naff_staff_sessions where token = p_token and expires_at > now();
   if not found then raise exception 'Sesión vencida'; end if;
   select * into v_user from naff_staff_users where id = v_user_id;
-  if v_user.password_hash <> crypt(p_old, v_user.password_hash) then
+  if p_old is null or v_user.password_hash is distinct from crypt(p_old, v_user.password_hash) then
     raise exception 'Clave actual incorrecta';
   end if;
-  if length(p_new) < 6 then raise exception 'La nueva clave debe tener al menos 6 caracteres'; end if;
+  if p_new is null or length(p_new) < 6 then raise exception 'La nueva clave debe tener al menos 6 caracteres'; end if;
   update naff_staff_users set password_hash = crypt(p_new, gen_salt('bf')) where id = v_user_id;
+  delete from naff_staff_sessions where user_id = v_user_id and token <> p_token;
 end;
 $$;
 

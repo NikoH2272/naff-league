@@ -52,7 +52,8 @@ begin
         'phase', g.phase, 'title', g.title, 'kind', g.kind, 'qualify', g.qualify,
         'rows', coalesce((
           select jsonb_agg(jsonb_build_object(
-            'team', r.team, 'kills', r.kills, 'placement', r.placement, 'penalty', r.penalty
+            'team', r.team, 'kills', r.kills, 'placement', r.placement, 'penalty', r.penalty,
+            'booyahs', r.booyahs, 'lastPos', r.last_pos
           ) order by r.position)
           from naff_result_rows r where r.group_id = g.id and trim(r.team) <> ''), '[]'::jsonb)
       ) order by g.position)

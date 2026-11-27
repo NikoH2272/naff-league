@@ -10,11 +10,12 @@
     if (!rows.length) return html`<p className="empty">Sin equipos en esta tabla.</p>`;
     return html`
       <div className="table-wrap"><table className="standings">
-        <thead><tr><th>#</th><th>Equipo</th><th className="num">Kills</th><th className="num">P.P</th><th className="num">Sanc.</th><th className="num">Total</th></tr></thead>
+        <thead><tr><th>#</th><th>Equipo</th><th className="num" title="Booyahs">BY</th><th className="num">Kills</th><th className="num">P.P</th><th className="num">Sanc.</th><th className="num">Total</th></tr></thead>
         <tbody>${rows.map((r, k) => html`
           <tr key=${k} style=${{ "--i": k }} className=${`${k < q ? "qualified" : ""} ${k === q - 1 ? "cutline" : ""}`}>
             <td><span className="pos-badge">${k + 1}</span></td>
             <td>${r.team}</td>
+            <td className="num">${Number(r.booyahs) || 0}</td>
             <td className="num">${Number(r.kills) || 0}</td>
             <td className="num">${Number(r.placement) || 0}</td>
             <td className=${`num ${r.penalty ? "pen" : ""}`}>${r.penalty ? `-${r.penalty}` : 0}</td>

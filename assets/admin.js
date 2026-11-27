@@ -45,7 +45,7 @@
     const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   };
-  const emptyRows = (n) => Array.from({ length: n }, () => ({ id: uuid(), team: "", kills: 0, placement: 0, penalty: 0 }));
+  const emptyRows = (n) => Array.from({ length: n }, () => ({ id: uuid(), team: "", kills: 0, placement: 0, penalty: 0, booyahs: 0, lastPos: 0 }));
   addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
   // Reduce la imagen a `max` px (WebP) y la sube a Supabase Storage mediante la
@@ -98,9 +98,10 @@
     d.results = records(d.results);
     d.sponsors = records(d.sponsors);
     d.tournament.state = Object.prototype.hasOwnProperty.call(STATES, d.tournament.state) ? d.tournament.state : "abierto";
-    ["rulesText", "clarificationsText", "prohibitedText", "rulesNote"].forEach((k) => {
+    Object.keys(NAFF.DEFAULT_RULES).forEach((k) => {
       if (typeof d.tournament[k] !== "string") d.tournament[k] = NAFF.DEFAULT_RULES[k];
     });
+    if (!isObject(d.tournament.sections)) d.tournament.sections = {};
     d.schedule.forEach((m) => {
       if (!m.id) m.id = uuid();
       m.phase = text(m.phase) || PHASES[0];
@@ -248,15 +249,34 @@
       ["tournament.prizePool", "Prize pool"],
       ["tournament.game", "Juego"],
       ["tournament.year", "Año"],
+      ["tournament.season", "Temporada"],
       ["tournament.server", "Sede"],
       ["tournament.platform", "Plataforma"],
       ["tournament.teams", "Equipos", { type: "number" }],
       ["tournament.groups", "Grupos", { type: "number" }],
       ["tournament.teamsPerGroup", "Equipos por grupo", { type: "number" }],
     ].map(([p, l, o]) => input(p, l, o)).join("");
-    document.querySelectorAll("#p-general textarea[data-bind], #p-links [data-bind]").forEach((el) => { el.value = get(el.dataset.bind) || ""; });
+    document.querySelectorAll("#p-general textarea[data-bind], #p-general input[data-bind='tournament.pointsText'], #p-links [data-bind]").forEach((el) => { el.value = get(el.dataset.bind) || ""; });
+    $("#section-toggles").innerHTML = SECTIONS.map(([key, label]) => {
+      const on = data.tournament.sections[key] !== false;
+      return `<label class="switch"><input type="checkbox" data-section="${key}" ${on ? "checked" : ""}><span>${label}</span></label>`;
+    }).join("");
+    renderWelcome();
     $("#hero-prev").hidden = !data.tournament.heroImage;
     if (data.tournament.heroImage) $("#hero-prev").src = data.tournament.heroImage;
+  }
+
+  const SECTIONS = [
+    ["calendario", "Calendario"], ["resultados", "Resultados"], ["formato", "Formato"], ["reglamento", "Reglamento"],
+    ["info", "Información y premios"], ["bienvenida", "Imagen de bienvenida"], ["comunidad", "Comunidad"],
+    ["sponsors", "Sponsors"], ["historial", "Historial y campeones"],
+  ];
+  function renderWelcome() {
+    const url = data.tournament.welcomeImage;
+    $("#welcome-prev").hidden = !url;
+    $("#welcome-clear").hidden = !url;
+    if (url) $("#welcome-prev").src = url;
+    $("#welcome-file").value = "";
   }
 
   function renderPrizes() {
@@ -373,12 +393,14 @@
       <div class="row-card">${head}
         <div class="grid-2">${input(`results.${i}.title`, "Nombre (pestaña)")}${input(`results.${i}.qualify`, "Clasifican (top N)", { type: "number" })}</div>
         <div class="table-wrap"><table class="edit-table">
-          <thead><tr><th>Equipo</th><th>Kills</th><th>P.P</th><th>Sanciones</th><th>Total</th><th></th></tr></thead>
+          <thead><tr><th>Equipo</th><th>Booyah</th><th>Kills</th><th>P.P</th><th>Sanciones</th><th title="Puesto en la última partida (solo desempate)">Últ. puesto</th><th>Total</th><th></th></tr></thead>
           <tbody>${(r.rows || []).map((row, k) => `<tr class="${ranked.has(row) ? "qualified" : ""}">
             <td><input data-bind="results.${i}.rows.${k}.team" value="${esc(row.team)}" placeholder="Equipo ${k + 1}"></td>
+            <td><input data-bind="results.${i}.rows.${k}.booyahs" type="number" min="0" value="${Number(row.booyahs) || 0}"></td>
             <td><input data-bind="results.${i}.rows.${k}.kills" type="number" min="0" value="${Number(row.kills) || 0}"></td>
             <td><input data-bind="results.${i}.rows.${k}.placement" type="number" min="0" value="${Number(row.placement) || 0}"></td>
             <td><input data-bind="results.${i}.rows.${k}.penalty" type="number" min="0" value="${Number(row.penalty) || 0}"></td>
+            <td><input data-bind="results.${i}.rows.${k}.lastPos" type="number" min="0" value="${Number(row.lastPos) || 0}"></td>
             <td class="total" data-total="${i}.${k}">${total(row)}</td>
             <td><button class="x" data-del="results.${i}.rows.${k}" title="Quitar">✕</button></td>
           </tr>`).join("")}</tbody>
@@ -390,7 +412,7 @@
           <span class="hint" style="margin:0">${r.rows.length} equipos${r.updated ? " · Actualizado: " + esc(r.updated) : ""}</span>
         </div>
         <div data-pastebox="${i}" hidden style="margin-top:10px">
-          <textarea placeholder="Plantilla de equipos:&#10;1. OLIS&#10;2. B17 E-SPORT&#10;3. SIX NOVA&#10;…&#10;&#10;O con puntos (Equipo, Kills, P.P, Sanciones):&#10;OLIS, 25, 40, 0"></textarea>
+          <textarea placeholder="Plantilla de equipos:&#10;1. OLIS&#10;2. B17 E-SPORT&#10;3. SIX NOVA&#10;…&#10;&#10;O con puntos (Equipo, Kills, P.P, Sanciones, Booyahs):&#10;OLIS, 25, 40, 0, 2"></textarea>
           <div class="toolbar" style="margin-top:8px">
             <button class="btn sm" data-pasteok="${i}">Agregar a la tabla</button>
             <label style="display:flex;gap:6px;align-items:center;color:var(--muted)" title="Solo aplica si pegas puntos"><input type="checkbox" style="width:auto" data-replace="${i}" checked> Reemplazar tabla (si pegas puntos)</label>
@@ -461,7 +483,7 @@
       const clean = l.replace(/^\d{1,3}\s*[.)\-:]\s*/, "");
       const p = clean.split(/\t|;|,/).map((x) => x.trim());
       return {
-        id: uuid(), team: p[0], kills: +p[1] || 0, placement: +p[2] || 0, penalty: Math.abs(+p[3] || 0),
+        id: uuid(), team: p[0], kills: +p[1] || 0, placement: +p[2] || 0, penalty: Math.abs(+p[3] || 0), booyahs: +p[4] || 0, lastPos: +p[5] || 0,
         hasScores: p.length > 1,
       };
     }).filter((r) => r.team);
@@ -481,7 +503,7 @@
     text.split(/\r?\n/).forEach((line) => {
       const l = line.trim();
       if (!l) return;
-      const head = l.match(/^(grupo\s+[^\s:]+|final)\s*:?$/i);
+      const head = l.match(/^((?:grupo|g)\s*(?:\d+|(?<=\s)[^\s:]+)|final)\s*:?$/i);
       if (head) { cur = { title: head[1].replace(/\s+/g, " "), lines: [] }; blocks.push(cur); }
       else if (cur) cur.lines.push(l);
     });
@@ -490,7 +512,7 @@
     const report = [];
     blocks.forEach((b) => {
       const isFinal = b.title.toLowerCase() === "final";
-      const title = isFinal ? "Final" : "Grupo " + b.title.split(" ")[1].toUpperCase();
+      const title = isFinal ? "Final" : "Grupo " + b.title.replace(/^(grupo|g)\s*/i, "").toUpperCase();
       let gi = data.results.findIndex((g) => g.phase === phase && g.kind !== "general" && g.title.toLowerCase() === title.toLowerCase());
       if (gi < 0) {
         const last = data.results.map((g) => g.phase).lastIndexOf(phase);
@@ -536,6 +558,10 @@
     if (!data) return;
     if (el.dataset.bind && (el.tagName === "SELECT" || el.type === "radio")) { set(el.dataset.bind, el.value); markDirty(); }
     if (el.dataset.bind?.endsWith(".qualify")) renderResults();
+    if (el.dataset.section !== undefined) {
+      data.tournament.sections[el.dataset.section] = el.checked;
+      markDirty();
+    }
     if (el.dataset.visible !== undefined) {
       data.schedule[el.dataset.visible].visible = el.checked;
       renderSchedule(); markDirty();
@@ -544,13 +570,17 @@
       data.schedule.filter((m) => m.phase === el.dataset.rooms).forEach((m) => { m.rooms = Number(el.value) || 1; });
       markDirty();
     }
-    if ((el.dataset.logo !== undefined || el.id === "hero-file") && el.files[0]) {
+    if ((el.dataset.logo !== undefined || el.id === "hero-file" || el.id === "welcome-file") && el.files?.[0]) {
       el.disabled = true;
       try {
         if (el.id === "hero-file") {
           toast("Subiendo imagen…");
           data.tournament.heroImage = await uploadImage(el.files[0], 1200, "hero");
           $("#hero-prev").src = data.tournament.heroImage; $("#hero-prev").hidden = false;
+        } else if (el.id === "welcome-file") {
+          toast("Subiendo imagen…");
+          data.tournament.welcomeImage = await uploadImage(el.files[0], 1350, "welcome");
+          renderWelcome();
         } else {
           toast("Subiendo logo…");
           data.sponsors[el.dataset.logo].logo = await uploadImage(el.files[0], 400, "sponsors");
@@ -648,6 +678,10 @@
     }
   });
 
+  $("#welcome-clear").addEventListener("click", () => {
+    data.tournament.welcomeImage = "";
+    renderWelcome(); markDirty();
+  });
   $("#add-prize").addEventListener("click", () => {
     data.prizes.push({ place: `${data.prizes.length + 1}° Lugar`, amount: "" });
     renderPrizes(); markDirty();
@@ -658,7 +692,7 @@
     const last = data.results.map((g) => g.phase).lastIndexOf(curPhase);
     data.results.splice(last + 1 || data.results.length, 0, {
       id: uuid(), phase: curPhase, kind: "grupo", qualify: 0, updated: "",
-      title: curPhase === "Final" ? "Final" : `Grupo ${String.fromCharCode(65 + n)}`, rows: emptyRows(size),
+      title: curPhase === "Final" ? "Final" : `Grupo ${n + 1}`, rows: emptyRows(size),
     });
     renderResults(); markDirty();
   });
@@ -674,6 +708,8 @@
   $("#save").addEventListener("click", async () => {
     const btn = $("#save");
     btn.disabled = true; btn.textContent = "Guardando…";
+    // Sin edición mientras se guarda: al terminar se recargan los datos y se perdería.
+    $("#admin-view").inert = true;
     try {
       const t = data.tournament;
       ["teams", "groups", "teamsPerGroup"].forEach((k) => { t[k] = Number(t[k]) || 0; });
@@ -694,6 +730,7 @@
       if (expired(err)) { setToken(null); showLogin(err.message); }
     } finally {
       btn.disabled = false; btn.textContent = "Guardar cambios";
+      $("#admin-view").inert = false;
     }
   });
 

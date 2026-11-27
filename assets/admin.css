@@ -63,3 +63,7 @@ body.admin .savebar kbd { font-size: 12px; color: var(--lav); border: 1px solid 
 }
 @media (max-width: 640px) { body.admin .topbar .container { height: auto; flex-wrap: wrap; padding-block: 8px; } #who { display: none; } }
 @media (prefers-reduced-motion: reduce) { body.admin .admin-pane { animation: none; } }
+
+/* Interruptores de secciones */
+.section-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.section-toggles .switch { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }

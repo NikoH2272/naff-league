@@ -12,10 +12,11 @@
   <meta name="theme-color" content="#07050d">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=1.2.0">
-  <link rel="stylesheet" href="assets/theme.css?v=1.2.0">
-  <link rel="stylesheet" href="assets/mobile.css?v=1.2.0">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/theme.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/mobile.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/hero.css?v=1.3.0">
 </head>
 <body>
 
@@ -30,6 +31,7 @@
       <nav class="nav">
         <a href="#calendario">Calendario</a>
         <a href="#resultados">Resultados</a>
+        <a href="#formato">Formato</a>
         <a href="historial.html">Historial</a>
         <a href="#info">Info</a>
         <a href="#bienvenida">Bienvenida</a>
@@ -42,40 +44,31 @@
 
   <main>
 
-    <!-- ── Hero — art bleeds right, copy anchored left ────────── -->
-    <section class="hero" id="inicio">
-
-      <!-- Art: absolute, right-edge bleed -->
-      <div class="hero-art" aria-hidden="true">
-        <img id="hero-img" src="assets/logo.png" alt="NAFF EVENTS">
-        <div class="ph ph-hero" id="hero-ph" hidden>AQUÍ VA LA IMAGEN PRINCIPAL<small>Póster o logo NAFF · PNG 1000×1000 · se sube desde el panel</small></div>
-        <span class="side-label">NAFF EVENTS</span>
+    <!-- ── Portada tipo póster ───────────────────────────────── -->
+    <section class="poster" id="inicio">
+      <div class="poster-bar">
+        <span data-k="game">FREE FIRE</span>
+        <span>NAFF <i>|</i> <span data-k="year">2026</span></span>
       </div>
-
-      <!-- Copy -->
-      <div class="container hero-content">
-        <div class="hero-copy">
-          <div class="hero-tags">
-            <span><b data-k="game">ESPORTS</b></span>
-            <span>NAFF <i>|</i> <b data-k="year">2026</b></span>
-          </div>
+      <div class="poster-stage">
+        <span class="poster-side left" aria-hidden="true"><b>NAFF EVENTS</b> SEASON <span data-k="season">1</span></span>
+        <span class="poster-side right" aria-hidden="true"><b>NAFF EVENTS</b> SEASON <span data-k="season">1</span></span>
+        <span class="poster-plus top" aria-hidden="true"><i>+</i><i>+</i><i>+</i></span>
+        <span class="poster-plus bottom" aria-hidden="true"><i>+</i><i>+</i><i>+</i></span>
+        <div class="poster-body">
           <span class="kicker" id="state-badge">Inscripciones abiertas</span>
-          <h1 class="title-silver" data-k="name">NAFF CUP</h1>
-          <div class="hero-prize">
-            <div class="title-silver prize-label">PRIZE POOL</div>
-            <div class="title-teal prize" data-k="prizePool">TBD</div>
+          <h1 class="poster-title" data-k="name">NAFF LEAGUE</h1>
+          <div class="poster-art"><img id="hero-img" src="assets/logo.png" alt="Trofeo y logo NAFF"></div>
+          <div class="poster-prize">
+            <span>Prize pool</span>
+            <b data-k="prizePool">350 USD</b>
           </div>
-          <p class="lead">Productora de eventos gamer y esports con sede en República Dominicana. Torneos, LAN parties y transmisiones en vivo para tu comunidad.</p>
           <div class="cta-row" id="hero-cta"></div>
         </div>
       </div>
-
-      <!-- Stats row -->
-      <div class="container">
-        <div class="stats" id="stats"></div>
-      </div>
-
+      <p class="poster-tags"><span>#GO<b>NAFF</b></span> <span>#SOMOS<b>NAFFEVENTS</b></span></p>
     </section>
+    <div class="container"><div class="stats" id="stats"></div></div>
 
     <!-- ── Calendario ────────────────────────────────────────── -->
     <section class="block" id="calendario">
@@ -116,6 +109,24 @@
       </div>
     </section>
 
+    <!-- ── Formato ───────────────────────────────────────────── -->
+    <section class="block" id="formato">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Información del</span>
+            <h2>Formato</h2>
+          </div>
+        </div>
+        <div class="format-grid">
+          <div class="panel format-card format-wide"><h3>Formato <em>general</em></h3><ol class="format-phases" id="format-phases"></ol></div>
+          <div class="panel format-card"><h3><em>Puntaje</em> por puesto</h3><ol class="format-points" id="format-points"></ol></div>
+          <div class="panel format-card"><h3>Criterios de <em>desempate</em></h3><p>En caso de empate en la puntuación general, en este orden:</p><ol class="format-tie" id="format-tie"></ol>
+            <button class="btn ghost sm" type="button" data-open-rules>Ver reglamento</button></div>
+        </div>
+      </div>
+    </section>
+
     <div id="champions-root"></div>
 
     <!-- ── Info del torneo ───────────────────────────────────── -->
@@ -124,7 +135,7 @@
         <div class="section-head reveal">
           <div>
             <span class="eyebrow">El torneo</span>
-            <h2>NAFF CUP <em>abre sus puertas</em></h2>
+            <h2>NAFF EVENTS <em>Season 1</em></h2>
           </div>
         </div>
         <div class="info-grid">
@@ -138,7 +149,7 @@
             <div id="prizes"></div>
             <div class="prize-total">
               <span class="eyebrow" style="margin:0">Prize pool</span>
-              <b class="title-teal" data-k="prizePool">TBD</b>
+              <b class="title-teal" data-k="prizePool">350 USD</b>
             </div>
           </div>
         </div>
@@ -243,20 +254,20 @@
   </dialog>
 
   <!-- ── Scripts ───────────────────────────────────────────────── -->
-  <script src="assets/guard.js?v=1.2.0"></script>
+  <script src="assets/guard.js?v=1.3.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="assets/config.js?v=1.2.0"></script>
-  <script src="assets/common.js?v=1.2.0"></script>
-  <script src="assets/download.js?v=1.2.0"></script>
-  <script src="assets/app.js?v=1.2.0"></script>
-  <script src="assets/welcome.js?v=1.2.0"></script>
-  <script src="assets/fx.js?v=1.2.0" defer></script>
+  <script src="assets/config.js?v=1.3.0"></script>
+  <script src="assets/common.js?v=1.3.0"></script>
+  <script src="assets/download.js?v=1.3.0"></script>
+  <script src="assets/app.js?v=1.3.0"></script>
+  <script src="assets/welcome.js?v=1.3.0"></script>
+  <script src="assets/fx.js?v=1.3.0" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
-  <script src="assets/react/ui.js?v=1.2.0"></script>
-  <script src="assets/react/effects.js?v=1.2.0"></script>
-  <script src="assets/react/mobile.js?v=1.2.0"></script>
-  <script src="assets/react/champions.js?v=1.2.0"></script>
+  <script src="assets/react/ui.js?v=1.3.0"></script>
+  <script src="assets/react/effects.js?v=1.3.0"></script>
+  <script src="assets/react/mobile.js?v=1.3.0"></script>
+  <script src="assets/react/champions.js?v=1.3.0"></script>
 </body>
 </html>

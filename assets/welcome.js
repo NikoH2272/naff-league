@@ -18,6 +18,7 @@
 
   const load = (src) => new Promise((res, rej) => {
     const img = new Image();
+    if (/^https?:/i.test(src)) img.crossOrigin = "anonymous";
     img.onload = () => res(img);
     img.onerror = () => rej(new Error("No se pudo leer la imagen"));
     img.src = src;
@@ -32,15 +33,22 @@
     ctx.clearRect(0, 0, W, H);
     if (poster) ctx.drawImage(poster, 0, 0, W, H);
     else {
-      // Marca provisional hasta que exista assets/bienvenida.jpg
+      // Fondo NAFF automático cuando no hay imagen subida.
       ctx.fillStyle = "#07050d"; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.setLineDash([16, 12]); ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 4;
-      ctx.strokeRect(30, 30, W - 60, H - 60); ctx.strokeRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h);
-      ctx.fillStyle = "#c4b5fd"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = '700 40px "Chakra Petch", Impact, sans-serif';
-      ctx.fillText("AQUÍ VA EL FONDO DE BIENVENIDA", W / 2, 200);
-      ctx.fillText("assets/bienvenida.jpg · 1080 × 1350", W / 2, 260);
-      ctx.restore();
+      const glow = ctx.createLinearGradient(0, H, W, 0);
+      glow.addColorStop(0, "rgba(124,45,200,.75)"); glow.addColorStop(.45, "rgba(20,8,34,0)"); glow.addColorStop(1, "rgba(139,44,245,.65)");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(196,181,253,.22)"; ctx.lineWidth = 2;
+      [[0, 110, W, 110], [0, 1230, W, 1230], [70, 0, 70, H], [W - 70, 0, W - 70, H]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); });
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      const silver = ctx.createLinearGradient(160, 0, W - 160, 0);
+      silver.addColorStop(0, "#8b2cf5"); silver.addColorStop(1, "#ffffff");
+      ctx.fillStyle = silver; ctx.font = '400 190px "Anton", Impact, sans-serif';
+      ctx.fillText("BIENVENIDOS", W / 2, 330, W - 160);
+      ctx.fillStyle = "#ffffff"; ctx.font = '600 52px "Teko", Impact, sans-serif';
+      ctx.fillText("NAFF EVENTS  |  SEASON 1", W / 2, 1180);
+      ctx.fillText("#GONAFF   #SOMOSNAFFEVENTS", W / 2, 1300);
+      ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 5; ctx.strokeRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h);
     }
 
     const name = $("#wb-name").value.trim().toUpperCase();
@@ -129,9 +137,16 @@
     try { await navigator.share({ files: [file], title: "NAFF CUP" }); } catch (_) {}
   });
 
-  Promise.all([
-    load("assets/bienvenida.jpg").then((img) => { poster = img; }).catch(() => {}),
-    document.fonts?.load('700 46px "Chakra Petch"').catch(() => {}),
-  ]).then(draw);
+  // El fondo se sube desde el panel; si no hay, se prueba assets/bienvenida.jpg.
+  // crossOrigin es necesario para poder descargar el lienzo con imágenes de Storage.
+  const setPoster = async (data) => {
+    const custom = NAFF.safeImg(data?.tournament?.welcomeImage);
+    try { poster = await load(custom || "assets/bienvenida.jpg"); }
+    catch (_) { poster = null; }
+    draw();
+  };
+  if (window.NAFF_DATA) setPoster(window.NAFF_DATA);
+  else addEventListener("naff:ready", (e) => setPoster(e.detail), { once: true });
+  Promise.all(['700 46px "Chakra Petch"', '400 100px "Anton"', '600 50px "Teko"'].map((x) => document.fonts?.load(x).catch(() => {}))).then(draw);
   draw();
 })();

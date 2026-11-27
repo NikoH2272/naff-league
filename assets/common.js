@@ -50,7 +50,7 @@ const NAFF = (() => {
       results: groups.map((g) => ({
         id: g.id, phase: g.phase, title: g.title, kind: g.kind, qualify: g.qualify, updated: fmt(g.updated_at),
         rows: rows.filter((r) => r.group_id === g.id)
-          .map((r) => ({ id: r.id, team: r.team, kills: r.kills, placement: r.placement, penalty: r.penalty })),
+          .map((r) => ({ id: r.id, team: r.team, kills: r.kills, placement: r.placement, penalty: r.penalty, booyahs: r.booyahs || 0, lastPos: r.last_pos || 0 })),
       })),
       sponsors: sponsors.map((s) => ({ id: s.id, name: s.name, logo: s.logo_url, url: s.url })),
     };
@@ -87,8 +87,12 @@ const NAFF = (() => {
   };
 
   const total = (r) => (Number(r.kills) || 0) + (Number(r.placement) || 0) - (Number(r.penalty) || 0);
+  // Desempate oficial: puntos, Booyahs, kills y mejor puesto en la última partida (0 = sin dato).
+  const num = (v) => Number(v) || 0;
+  const lastPos = (r) => num(r.lastPos) || Infinity;
   const sortRows = (rows) =>
-    [...rows].sort((a, b) => total(b) - total(a) || (b.placement || 0) - (a.placement || 0) || (b.kills || 0) - (a.kills || 0));
+    [...rows].sort((a, b) => total(b) - total(a) || num(b.booyahs) - num(a.booyahs) || num(b.kills) - num(a.kills)
+      || (lastPos(a) === lastPos(b) ? 0 : lastPos(a) < lastPos(b) ? -1 : 1));
   const hasTeam = (r) => (r.team || "").trim() !== "";
 
   const groupTag = (title) => {
@@ -103,6 +107,7 @@ const NAFF = (() => {
         entries.push({
           name: r.team.trim(), group: g.title, tag: groupTag(g.title),
           kills: Number(r.kills) || 0, placement: Number(r.placement) || 0, penalty: Number(r.penalty) || 0,
+          booyahs: Number(r.booyahs) || 0, lastPos: Number(r.lastPos) || 0,
         });
       });
     });
@@ -120,10 +125,15 @@ const NAFF = (() => {
   };
 
   const DEFAULT_RULES = {
-    rulesText: "Todos los jugadores deben estar registrados con su ID y nombre in-game antes del inicio.\nProhibido el uso de hacks, emuladores no autorizados o cualquier software externo.\nLos equipos deben presentarse 15 minutos antes de su partida. Tolerancia máxima de 10 minutos.\nEl respeto es obligatorio: insultos, toxicidad o discriminación pueden resultar en descalificación.\nLas decisiones de la organización y los árbitros son finales.\nLas capturas y pruebas de cada partida se envían al staff por el canal oficial.",
-    clarificationsText: "Cada torneo publica su reglamento específico.\nPresentarse 15 minutos antes de la partida.",
-    prohibitedText: "Hacks o software externo.\nEmuladores no autorizados.\nInsultos, toxicidad o discriminación.",
-    rulesNote: "Las decisiones de la organización y los árbitros son finales.",
+    rulesText: "Todos los jugadores deberán contar con un nivel mínimo de cuenta 20.\nEl torneo se jugará exclusivamente desde dispositivos móviles. Queda prohibido el uso de emuladores.\nLos equipos deberán respetar las casillas asignadas por la organización.\nEs obligatorio activar la repetición de partida.\nVálido todo lo que proporciona el juego.\nLos equipos deberán contar con la cantidad de jugadores y TAG correspondiente en cada fase.",
+    tagText: "Fase de octavos y cuartos: libre TAG.\nEn semifinal será obligatorio contar con un mínimo de 2/4 TAG.\nEn la final será obligatorio contar con 3/4 TAG.\nTodo jugador deberá estar registrado correctamente en la ficha del equipo.\nSe permite la participación de un jugador FFWS siempre que esté registrado y juegue desde la fase de octavos.\nLos jugadores FFWS que no estén registrados no podrán participar en las siguientes fases; de lo contrario se descontarán puntos.",
+    sanctionsIntro: "Se descontarán 5 puntos por sala/jugador por cada una de las siguientes infracciones:",
+    sanctionsText: "Contar con tres o menos jugadores en Discord.\nUtilizar jugadores que no estén en la ficha oficial.\nIncumplir con los requisitos de TAG.\nPresentarse en una casilla con tres o menos jugadores.\nSpam en chat de sala.",
+    prohibitedText: "Uso de hacks o bugs.\nUso de emuladores, incluso mediante bypass.\nHacer team para beneficiar a alguno de los equipos.\nOfensas, faltas de respeto o comportamientos tóxicos hacia el staff.\nEl uso de emuladores llevará el veto del jugador y del equipo.\nLas faltas de respeto podrán ocasionar descalificación y veto.",
+    rulesNote: "La organización no se hace responsable de los jugadores que no ingresen a la sala. Los equipos deben verificar que sus jugadores estén presentes antes del inicio de partida.",
+    formatText: "Octavos de final: 144 equipos, 12 grupos. Clasifican 64 equipos por tabla general.\nCuartos de final: 96 equipos, 8 grupos. Clasifican 38 equipos por tabla general.\nSemifinal: 48 equipos, 4 grupos. Clasifican 12 equipos por tabla general.\nFinal: 12 equipos, 1 grupo. Esta etapa consta de una jornada, top 3 ganadores.",
+    pointsText: "12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0",
+    tiebreakText: "Mayor cantidad de Booyahs.\nMayor cantidad de kills.\nMejor posición en la última partida.",
   };
   const lines = (txt) => (txt || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const getRules = (t = {}) => {
@@ -133,9 +143,17 @@ const NAFF = (() => {
         const i = l.indexOf(":");
         return i > 0 && i < 40 ? { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() } : { title: "", text: l };
       }),
-      clarifications: lines(pick("clarificationsText")),
+      tags: lines(pick("tagText")),
+      sanctionsIntro: pick("sanctionsIntro").trim(),
+      sanctions: lines(pick("sanctionsText")),
       prohibited: lines(pick("prohibitedText")),
       note: typeof t.rulesNote === "string" ? t.rulesNote.trim() : DEFAULT_RULES.rulesNote,
+      phases: lines(pick("formatText")).map((l) => {
+        const i = l.indexOf(":");
+        return i > 0 ? { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() } : { title: "", text: l };
+      }),
+      points: pick("pointsText").split(",").map((x) => x.trim()).filter(Boolean),
+      tiebreak: lines(pick("tiebreakText")),
     };
   };
 

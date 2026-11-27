@@ -33,7 +33,7 @@ returns text language plpgsql security definer set search_path = public, extensi
 declare v_path text;
 begin
   perform naff_staff_me(p_token);
-  if p_folder not in ('sponsors', 'hero') then raise exception 'Carpeta no válida'; end if;
+  if p_folder not in ('sponsors', 'hero', 'welcome') then raise exception 'Carpeta no válida'; end if;
   if p_ext not in ('webp', 'png', 'jpg') then raise exception 'Formato no permitido'; end if;
   delete from naff_upload_tickets where expires_at < now();
   v_path := p_folder || '/' || gen_random_uuid()::text || '.' || p_ext;

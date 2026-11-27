@@ -25,7 +25,13 @@
     if (v) el.textContent = v;
   });
   if (t.name) document.title = `${t.name} · ${t.game || "Esports"}`;
-  if (safeImg(t.heroImage)) { const art = $("#hero-img"); art.src = t.heroImage; art.hidden = false; $("#hero-ph").hidden = true; }
+  if (safeImg(t.heroImage)) $("#hero-img").src = t.heroImage;
+  // Secciones apagadas desde el panel (hero.css las oculta junto con sus enlaces).
+  const sections = t.sections || {};
+  Object.keys(sections).forEach((k) => { if (sections[k] === false) document.body.classList.add(`off-${k}`); });
+  // El generador de bienvenida y la barra inferior esperan estos datos.
+  window.NAFF_DATA = data;
+  dispatchEvent(new CustomEvent("naff:ready", { detail: data }));
   $("#intro").textContent = t.intro || "";
   const badge = $("#state-badge");
   badge.textContent = STATES[state];
@@ -158,17 +164,22 @@
   if (t.notice) { $("#notice").hidden = false; $("#notice").textContent = t.notice; }
 
   const R = NAFF.getRules(t);
-  const okIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>`;
   const noIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  const bullets = (list) => `<ul class="rules-bullets">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   $("#rules-body").innerHTML = `
     <section class="rules-block">
-      <h3>Reglas oficiales</h3>
+      <h3>Requisitos <em>generales</em></h3>
       <ol class="rules-list">${R.rules.map((r) => `<li>${r.title ? `<b>${esc(r.title)}</b>` : ""}<p>${esc(r.text)}</p></li>`).join("")}</ol>
+    </section>
+    <section class="rules-block">
+      <h3><em>TAG y registro</em> de jugadores</h3>
+      ${bullets(R.tags)}
     </section>
     <div class="rules-cols">
       <section class="rules-block">
-        <h3>Aclaraciones</h3>
-        <ul class="rules-checks ok">${R.clarifications.map((x) => `<li>${okIcon}<span>${esc(x)}</span></li>`).join("")}</ul>
+        <h3>Sanciones</h3>
+        <p class="rules-intro">${esc(R.sanctionsIntro)}</p>
+        ${bullets(R.sanctions)}
       </section>
       <section class="rules-block">
         <h3>Prohibido</h3>
@@ -176,6 +187,10 @@
       </section>
     </div>
     ${R.note ? `<p class="notice rules-note">${esc(R.note)}</p>` : ""}`;
+
+  $("#format-phases").innerHTML = R.phases.map((p) => `<li><b>${esc(p.title)}</b><span>${esc(p.text)}</span></li>`).join("");
+  $("#format-points").innerHTML = R.points.map((p, i) => `<li><span>Top ${i + 1}</span><b>${esc(p)} pts</b></li>`).join("");
+  $("#format-tie").innerHTML = R.tiebreak.map((x) => `<li>${esc(x)}</li>`).join("");
 
   const dlg = $("#rules-dialog");
   const openRules = () => {
@@ -229,7 +244,7 @@
     const q = Number(g.qualify) || 0;
     currentTable = {
       phase: g.phase, title: general ? "Tabla general" : g.title, general, qualify: q, updated: general ? "" : g.updated,
-      rows: rows.map((r) => ({ team: r.team.trim(), group: r.group || "", kills: Number(r.kills) || 0, placement: Number(r.placement) || 0, penalty: Number(r.penalty) || 0, total: total(r) })),
+      rows: rows.map((r) => ({ team: r.team.trim(), group: r.group || "", booyahs: Number(r.booyahs) || 0, kills: Number(r.kills) || 0, placement: Number(r.placement) || 0, penalty: Number(r.penalty) || 0, total: total(r) })),
     };
     if (general) {
       $("#results").innerHTML = `
@@ -247,11 +262,12 @@
     }
     $("#results").innerHTML = rows.length ? `
       <div class="table-wrap"><table class="standings">
-        <thead><tr><th>#</th><th>Equipo</th><th class="num">Kills</th><th class="num">P.P</th><th class="num">Sanc.</th><th class="num">Total</th></tr></thead>
+        <thead><tr><th>#</th><th>Equipo</th><th class="num" title="Booyahs">BY</th><th class="num">Kills</th><th class="num">P.P</th><th class="num">Sanc.</th><th class="num">Total</th></tr></thead>
         <tbody>${rows.map((row, k) => `
           <tr class="${k < q ? "qualified" : ""} ${k === q - 1 ? "cutline" : ""}">
             <td><span class="pos-badge">${k + 1}</span></td>
             <td>${esc(row.team)}${k < q ? ` <span class="q-tag">Clasifica</span>` : ""}</td>
+            <td class="num">${Number(row.booyahs) || 0}</td>
             <td class="num">${Number(row.kills) || 0}</td>
             <td class="num">${Number(row.placement) || 0}</td>
             <td class="num ${row.penalty ? "pen" : ""}">${row.penalty ? "-" + Number(row.penalty) : 0}</td>

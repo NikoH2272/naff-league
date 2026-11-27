@@ -104,6 +104,13 @@
 
   function Dock() {
     const [active, setActive] = useState(home ? "inicio" : "historial");
+    const [off, setOff] = useState(() => window.NAFF_DATA?.tournament?.sections || {});
+    useEffect(() => {
+      const ready = (e) => setOff(e.detail.tournament?.sections || {});
+      addEventListener("naff:ready", ready);
+      return () => removeEventListener("naff:ready", ready);
+    }, []);
+    const items = ITEMS.filter((i) => off[i.id] !== false);
     useEffect(() => {
       if (!home) return;
       let frame = 0;
@@ -122,11 +129,11 @@
       spy();
       return () => { removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
     }, []);
-    const index = ITEMS.findIndex((i) => i.id === active);
+    const index = items.findIndex((i) => i.id === active);
     return html`
       <nav className="dock" aria-label="Accesos rápidos">
-        <span className="dock-pill" style=${{ width: `calc((100% - 12px) / ${ITEMS.length})`, transform: `translateX(${index * 100}%)` }} aria-hidden="true"></span>
-        ${ITEMS.map((i) => html`
+        <span className="dock-pill" style=${{ width: `calc((100% - 12px) / ${items.length})`, transform: `translateX(${Math.max(0, index) * 100}%)`, opacity: index < 0 ? 0 : 1 }} aria-hidden="true"></span>
+        ${items.map((i) => html`
           <a key=${i.id} className=${`dock-item ${i.id === active ? "on" : ""}`} href=${i.href} aria-current=${i.id === active ? "true" : undefined}>
             ${icon(i.d)}<span>${i.label}</span>
           </a>`)}

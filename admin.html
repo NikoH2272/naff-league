@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=1.0.0">
-  <link rel="stylesheet" href="assets/theme.css?v=1.0.0">
-  <link rel="stylesheet" href="assets/admin.css?v=1.0.0">
+  <link rel="stylesheet" href="assets/styles.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/theme.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/admin.css?v=1.3.0">
   <link rel="icon" type="image/png" href="assets/logo.png">
 </head>
 <body class="admin">
@@ -49,6 +49,7 @@
         <button data-p="general"><i aria-hidden="true">⚙</i>Estado y general</button>
         <button data-p="schedule"><i aria-hidden="true">🗓</i>Cronograma</button>
         <button data-p="results"><i aria-hidden="true">📊</i>Resultados</button>
+        <button data-p="web"><i aria-hidden="true">👁</i>Secciones y bienvenida</button>
         <button data-p="history"><i aria-hidden="true">🏆</i>Finalizar e historial</button>
         <small>Contenido</small>
         <button data-p="prizes"><i aria-hidden="true">💎</i>Premios</button>
@@ -68,18 +69,34 @@
           <h2>General</h2><p class="hint">Datos principales del torneo.</p>
           <div class="grid-2" id="general-fields"></div>
           <div class="field"><label>Aviso del cronograma</label><textarea data-bind="tournament.notice" rows="2"></textarea></div>
-          <h2 style="margin-top:22px">Reglamento</h2><p class="hint">Se abre desde el menú y desde cada grupo. Una línea por punto. En reglas oficiales usa <code>Título: texto</code>.</p>
-          <div class="field"><label>Reglas oficiales</label><textarea data-bind="tournament.rulesText" rows="7"></textarea></div>
+          <h2 style="margin-top:22px">Reglamento</h2><p class="hint">Se abre desde el menú y desde cada grupo. Una línea por punto.</p>
+          <div class="field"><label>Requisitos generales</label><textarea data-bind="tournament.rulesText" rows="7"></textarea></div>
+          <div class="field"><label>TAG y registro de jugadores</label><textarea data-bind="tournament.tagText" rows="7"></textarea></div>
+          <div class="field"><label>Sanciones: introducción</label><textarea data-bind="tournament.sanctionsIntro" rows="2"></textarea></div>
           <div class="grid-2">
-            <div class="field"><label>Aclaraciones</label><textarea data-bind="tournament.clarificationsText" rows="6"></textarea></div>
-            <div class="field"><label>Prohibido</label><textarea data-bind="tournament.prohibitedText" rows="6"></textarea></div>
+            <div class="field"><label>Infracciones</label><textarea data-bind="tournament.sanctionsText" rows="7"></textarea></div>
+            <div class="field"><label>Prohibido</label><textarea data-bind="tournament.prohibitedText" rows="7"></textarea></div>
           </div>
           <div class="field"><label>Nota final del reglamento</label><textarea data-bind="tournament.rulesNote" rows="2"></textarea></div>
+          <h2 style="margin-top:22px">Formato</h2><p class="hint">Fases: una por línea, como <code>Fase: detalle</code>. Puntos por puesto separados por comas, desde el top 1.</p>
+          <div class="field"><label>Fases</label><textarea data-bind="tournament.formatText" rows="5"></textarea></div>
+          <div class="field"><label>Puntos por puesto</label><input data-bind="tournament.pointsText"></div>
+          <div class="field"><label>Criterios de desempate (en orden)</label><textarea data-bind="tournament.tiebreakText" rows="3"></textarea></div>
           <div class="field"><label>Descripción</label><textarea data-bind="tournament.intro" rows="5"></textarea></div>
           <div class="field">
             <label>Imagen principal (póster)</label>
             <div class="toolbar"><input type="file" accept="image/*" id="hero-file" style="max-width:320px"><img id="hero-prev" alt="" style="height:80px;border-radius:8px;border:1px solid var(--line)"></div>
           </div>
+        </section>
+
+        <section class="panel corner admin-pane" id="p-web">
+          <h2>Secciones de la web</h2><p class="hint">Apaga lo que no quieras mostrar y pulsa <b>Guardar cambios</b>.</p>
+          <div class="section-toggles" id="section-toggles"></div>
+          <h2 style="margin-top:26px">Imagen de bienvenida</h2>
+          <p class="hint">Fondo del generador: <b>1080 × 1350</b>. El logo del equipo se coloca en el cuadro que empieza en x 223, y 428 y mide 634 × 635. Sin imagen se usa un fondo NAFF automático.</p>
+          <div class="field"><label>Subir fondo</label><input type="file" accept="image/png,image/webp,image/jpeg" id="welcome-file"></div>
+          <img id="welcome-prev" alt="Fondo de bienvenida actual" hidden style="max-width:240px;border-radius:12px;border:1px solid var(--line)">
+          <p><button class="btn danger sm" type="button" id="welcome-clear" hidden>Quitar imagen</button></p>
         </section>
 
         <section class="panel corner admin-pane" id="p-links">
@@ -99,7 +116,7 @@
         </section>
 
         <section class="panel corner admin-pane" id="p-schedule">
-          <h2>Cronograma</h2><p class="hint">Hora de <b>República Dominicana</b> (24 h); la web muestra también México, Colombia y Argentina. Solo las fechas <b>activas</b> se ven en la web.</p>
+          <h2>Cronograma</h2><p class="hint">Hora de <b>República Dominicana</b> (24 h; es la de Colombia + 1); la web muestra también México, Colombia y Argentina. Solo las fechas <b>activas</b> se ven en la web.</p>
           <div id="sched-list"></div>
         </section>
 
@@ -160,14 +177,14 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="assets/config.js?v=1.0.0"></script>
-  <script src="assets/common.js?v=1.2.0"></script>
-  <script src="assets/admin.js?v=1.0.0"></script>
+  <script src="assets/config.js?v=1.3.0"></script>
+  <script src="assets/common.js?v=1.3.0"></script>
+  <script src="assets/admin.js?v=1.3.0"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
-  <script src="assets/react/ui.js?v=1.0.0"></script>
-  <script src="assets/react/admin-history.js?v=1.0.0"></script>
-  <script src="assets/react/admin-dashboard.js?v=1.0.0"></script>
+  <script src="assets/react/ui.js?v=1.3.0"></script>
+  <script src="assets/react/admin-history.js?v=1.3.0"></script>
+  <script src="assets/react/admin-dashboard.js?v=1.3.0"></script>
 </body>
 </html>

@@ -64,8 +64,8 @@ const NAFFDownload = (() => {
     const sub = [t.qualify ? `CLASIFICAN ${t.qualify}` : "", t.updated ? `ACTUALIZADO ${t.updated.toUpperCase()}` : ""].filter(Boolean).join("   ·   ");
     ctx.fillText(sub, X1 - 10, TOP + 70); ctx.textAlign = "left";
 
-    const cols = [["#", X0 + 10, "c", 50], ["EQUIPO", X0 + 80, "l", 0], ["KILLS", 580, "c", 90], ["P.P", 680, "c", 90], ["SANC.", 780, "c", 90], ["TOTAL", 885, "c", 110]];
-    const teamMax = 580 - (X0 + 80) - 20;
+    const cols = [["#", X0 + 10, "c", 50], ["EQUIPO", X0 + 80, "l", 0], ["BOOYAH", 530, "c", 90], ["KILLS", 622, "c", 80], ["P.P", 706, "c", 80], ["SANC.", 790, "c", 85], ["TOTAL", 885, "c", 110]];
+    const teamMax = 530 - (X0 + 80) - 20;
     const cx = (c) => (c[2] === "c" ? c[1] + c[3] / 2 : c[1]);
     let y = HEAD;
     ctx.fillStyle = "rgba(168,85,247,.10)"; ctx.fillRect(X0, y, X1 - X0, TH);
@@ -93,10 +93,11 @@ const NAFFDownload = (() => {
         ctx.fillStyle = C.teal; ctx.fillText("CLASIFICA", cols[1][1] + w + 22, y + ROW / 2 + 1);
       }
       ctx.textAlign = "center"; ctx.font = `700 24px ${BODY}`;
-      ctx.fillStyle = C.text; ctx.fillText(String(r.kills), cx(cols[2]), y + ROW / 2);
-      ctx.fillText(String(r.placement), cx(cols[3]), y + ROW / 2);
-      ctx.fillStyle = r.penalty ? C.red : C.muted; ctx.fillText(r.penalty ? `-${r.penalty}` : "0", cx(cols[4]), y + ROW / 2);
-      ctx.fillStyle = C.teal; ctx.font = `700 36px ${DISPLAY}`; ctx.fillText(String(r.total), cx(cols[5]), y + ROW / 2 + 2);
+      ctx.fillStyle = C.text; ctx.fillText(String(r.booyahs || 0), cx(cols[2]), y + ROW / 2);
+      ctx.fillText(String(r.kills), cx(cols[3]), y + ROW / 2);
+      ctx.fillText(String(r.placement), cx(cols[4]), y + ROW / 2);
+      ctx.fillStyle = r.penalty ? C.red : C.muted; ctx.fillText(r.penalty ? `-${r.penalty}` : "0", cx(cols[5]), y + ROW / 2);
+      ctx.fillStyle = C.teal; ctx.font = `700 36px ${DISPLAY}`; ctx.fillText(String(r.total), cx(cols[6]), y + ROW / 2 + 2);
       ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(X0, y + ROW - .5); ctx.lineTo(X1, y + ROW - .5); ctx.stroke();
       if (k === t.qualify - 1) {
         ctx.setLineDash([10, 8]); ctx.strokeStyle = C.teal; ctx.lineWidth = 2;
