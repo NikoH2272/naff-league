@@ -1,0 +1,158 @@
+/* NAFF v3 — "Ultravioleta": negro + morado con cristal.
+   Se carga encima de styles.css (que ya usa la paleta nueva). */
+
+:root {
+  --void:   #07050d;  /* fondo */
+  --obsid:  #120c1f;  /* superficies */
+  --ultra:  #8b2cf5;  /* morado principal */
+  --neon:   #d946ef;  /* orquídea neón */
+  --lav:    #c4b5fd;  /* lavanda, textos suaves */
+  --plasma: #22d3ee;  /* acento frío, solo detalles */
+  --gold:   #fbbf24;  /* campeón */
+  --glass-bg: linear-gradient(145deg, rgba(196,181,253,.10), rgba(139,44,245,.05) 45%, rgba(7,5,13,.45));
+  --glass-edge: rgba(196,181,253,.20);
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+/* ── Fondo: aurora + rejilla ────────────────────────────────────── */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -3; pointer-events: none;
+  background:
+    radial-gradient(60vw 50vh at 8% 12%, rgba(139,44,245,.34), transparent 70%),
+    radial-gradient(45vw 45vh at 96% 38%, rgba(217,70,239,.20), transparent 70%),
+    radial-gradient(60vw 50vh at 40% 108%, rgba(76,29,149,.45), transparent 70%),
+    var(--void);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 1;
+  background-image:
+    linear-gradient(rgba(196,181,253,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196,181,253,.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000);
+          mask-image: linear-gradient(to bottom, transparent 20%, #000);
+}
+
+/* ── Efectos (React) ────────────────────────────────────────────── */
+.fx-embers { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.fx-glow {
+  position: fixed; top: 0; left: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px;
+  border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(217,70,239,.20), transparent 65%);
+  transform: translate3d(-999px, -999px, 0); transition: transform .35s ease-out;
+}
+.fx-tilt { transition: transform .25s ease, border-color .25s ease; }
+
+/* ── Barra flotante de cristal ──────────────────────────────────── */
+.topbar { top: 10px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.topbar::after { display: none; }
+.topbar .container {
+  position: relative; isolation: isolate;
+  height: 60px; padding-inline: 16px; border-radius: 18px 4px;
+  background: rgba(18,12,31,.55); border: 1px solid var(--glass-edge);
+  box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+}
+/* El desenfoque va en un pseudo-elemento para no encerrar el menú móvil. */
+.topbar .container::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+}
+.nav a { border-radius: 4px; }
+/* Con "Historial" el menú tiene 8 enlaces: se compacta para que quepa. */
+.topbar .brand { font-size: 20px; letter-spacing: 1px; min-width: 0; flex-shrink: 1; overflow: hidden; }
+@media (min-width: 1001px) { .nav a { padding: 7px 8px; letter-spacing: .6px; font-size: 12px; white-space: nowrap; } }
+@media (max-width: 1240px) and (min-width: 1001px) { .topbar .brand span { display: none; } }
+@media (max-width: 430px) { .topbar .brand { font-size: 17px; } }
+@media (max-width: 1000px) {
+  .topbar .container { width: calc(100% - 20px); }
+  .nav { top: 66px; border-radius: 4px 18px; border: 1px solid var(--glass-edge); background: rgba(12,8,22,.97); overflow: hidden; }
+}
+
+/* ── Cristal ────────────────────────────────────────────────────── */
+.panel, .stat, .row-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px 6px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+}
+.panel.corner::before { display: none; }
+
+/* ── Botones recortados ─────────────────────────────────────────── */
+.btn { border-radius: 0; clip-path: var(--cut); }
+.btn:not(.ghost):not(.danger) { background: linear-gradient(110deg, var(--ultra), var(--neon)); color: #fff; border-color: transparent; }
+.btn.ghost { background: rgba(139,44,245,.14); box-shadow: inset 0 0 0 1px rgba(196,181,253,.35); }
+.tab { border-radius: 14px 3px; }
+.tab.active, .phase-tabs .tab.active { background: linear-gradient(110deg, var(--ultra), var(--neon)); color: #fff; border-color: transparent; }
+
+/* ── Portada: arte a la izquierda dentro de un hexágono ─────────── */
+.hero-art { right: auto; left: 2%; width: 40%; max-width: 500px; }
+.hero-art::before {
+  inset: -4% 2%; background: linear-gradient(160deg, rgba(196,181,253,.16), rgba(139,44,245,.04) 55%, rgba(217,70,239,.16));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.hero-art img { position: relative; }
+.side-label { display: none; }
+@media (min-width: 861px) {
+  .hero-copy { margin-left: auto; width: 54%; max-width: 620px; }
+}
+.title-silver { background: linear-gradient(100deg, #fff 20%, var(--lav) 70%, var(--neon)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.title-teal { background: linear-gradient(100deg, var(--neon), var(--ultra) 60%, var(--plasma)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero h1 { text-transform: uppercase; line-height: .95; font-size: clamp(40px, 6vw, 76px); }
+.stats { gap: 12px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: grid; grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+/* ── Títulos de sección centrados con regla de luz ──────────────── */
+.section-head { justify-content: center; text-align: center; }
+.section-head > div { display: grid; justify-items: center; }
+.section-head h2 { text-transform: uppercase; }
+.section-head > div::after { content: ""; width: 120px; height: 3px; margin-top: 10px; background: linear-gradient(90deg, transparent, var(--neon), var(--ultra), transparent); }
+h1, h2, h3, h4 { font-weight: 700; }
+
+/* ── Historial / campeones (React) ──────────────────────────────── */
+.page { padding: 56px 0 80px; min-height: 70vh; }
+.h-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.h-card { display: grid; gap: 8px; padding: 22px; color: var(--text); text-decoration: none; }
+.h-card:hover, .h-card:focus-visible { border-color: var(--neon); }
+.h-card h3 { margin: 0; font-size: 22px; text-transform: uppercase; }
+.h-card time, .h-sub { color: var(--lav); font-size: 14px; }
+.h-champ { color: var(--gold); font-family: var(--font-display); font-size: 20px; }
+.h-search { max-width: 420px; margin: 0 auto 26px; }
+.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 14px; align-items: end; margin-bottom: 30px; }
+.podium > div { text-align: center; padding: 22px 12px; }
+.podium b { display: block; font-family: var(--font-display); font-size: clamp(18px, 3vw, 30px); overflow-wrap: anywhere; }
+.podium span { color: var(--lav); }
+.podium .p1 { order: 2; padding-block: 38px; border-color: rgba(251,191,36,.6); }
+.podium .p1 b { color: var(--gold); }
+.podium .p2 { order: 1; }
+.podium .p3 { order: 3; }
+@media (max-width: 640px) { .podium { grid-template-columns: 1fr; } .podium > div { order: 0; } }
+.h-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+.h-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+.h-item { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; margin-bottom: 10px; }
+
+/* ── 404 ────────────────────────────────────────────────────────── */
+.nf { min-height: 100svh; display: grid; place-items: center; padding: 32px 16px; }
+.nf .panel { width: min(620px, 100%); padding: 34px 26px; text-align: center; }
+.nf-code { font-family: var(--font-display); font-size: clamp(100px, 28vw, 200px); line-height: .9; margin: 0; animation: nf-glitch 3.2s steps(1) infinite; }
+@keyframes nf-glitch {
+  0%, 90% { text-shadow: 0 0 40px rgba(217,70,239,.6); }
+  92% { text-shadow: -6px 0 var(--plasma), 6px 0 var(--neon); }
+  96% { text-shadow: 5px 0 var(--plasma), -5px 0 var(--neon); }
+}
+.nf-links { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.nf-links a { display: block; padding: 11px 14px; color: var(--text); text-decoration: none; border: 1px solid var(--glass-edge); border-radius: 14px 3px; }
+.nf-links a:hover, .nf-links a:focus-visible { border-color: var(--neon); background: rgba(139,44,245,.18); }
+@media (prefers-reduced-motion: reduce) { .nf-code { animation: none; } .fx-tilt { transition: none; } }
+
+/* ── Marcas de imágenes pendientes (quitar cuando existan) ──────── */
+.ph { display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; border: 2px dashed var(--neon); color: var(--lav); }
+.ph[hidden] { display: none; }
+.topbar .brand img.brand-logo { width: auto; height: 40px; flex: none; }
+.ph-hero { position: relative; aspect-ratio: 1; margin: 12%; padding: 18px; border-radius: 24px 6px; font-weight: 700; }
+.ph-hero small { font-weight: 400; font-size: 13px; }
+@media (max-width: 860px) {
+  .hero-art:has(.ph-hero:not([hidden])) { position: static; transform: none; width: auto; max-width: none; margin: 0 16px 24px; }
+  .hero-art:has(.ph-hero:not([hidden]))::before { display: none; }
+  .ph-hero { aspect-ratio: auto; margin: 0; padding: 26px 18px; }
+}

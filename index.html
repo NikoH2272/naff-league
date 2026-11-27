@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NAFF EVENTS · Esports y eventos</title>
+  <meta name="description" content="Productora de eventos gamer y esports con sede en República Dominicana. Torneos, LAN parties y transmisiones en vivo para tu comunidad.">
+  <meta property="og:title" content="NAFF EVENTS · Esports y eventos">
+  <meta property="og:description" content="Esports y eventos · República Dominicana">
+  <!-- IMAGEN: aquí va og:image (1200×630) para cuando se comparta el enlace -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <meta name="theme-color" content="#07050d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=1.1.0">
+  <link rel="stylesheet" href="assets/theme.css?v=1.1.0">
+  <link rel="stylesheet" href="assets/mobile.css?v=1.1.0">
+</head>
+<body>
+
+  <!-- ── Navigation ───────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="container">
+      <a class="brand" href="#inicio">
+        <img class="brand-logo" src="assets/logo.png" alt="" width="71" height="40">
+        <span>NAFF <b>EVENTS</b></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menú" aria-expanded="false">☰</button>
+      <nav class="nav">
+        <a href="#calendario">Calendario</a>
+        <a href="#resultados">Resultados</a>
+        <a href="historial.html">Historial</a>
+        <a href="#info">Info</a>
+        <a href="#bienvenida">Bienvenida</a>
+        <a href="#comunidad">Comunidad</a>
+        <a href="#sponsors">Sponsors</a>
+        <a href="#reglamento" class="nav-rules" data-open-rules>Reglamento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Hero — art bleeds right, copy anchored left ────────── -->
+    <section class="hero" id="inicio">
+
+      <!-- Art: absolute, right-edge bleed -->
+      <div class="hero-art" aria-hidden="true">
+        <img id="hero-img" src="assets/logo.png" alt="NAFF EVENTS">
+        <div class="ph ph-hero" id="hero-ph" hidden>AQUÍ VA LA IMAGEN PRINCIPAL<small>Póster o logo NAFF · PNG 1000×1000 · se sube desde el panel</small></div>
+        <span class="side-label">NAFF EVENTS</span>
+      </div>
+
+      <!-- Copy -->
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <div class="hero-tags">
+            <span><b data-k="game">ESPORTS</b></span>
+            <span>NAFF <i>|</i> <b data-k="year">2026</b></span>
+          </div>
+          <span class="kicker" id="state-badge">Inscripciones abiertas</span>
+          <h1 class="title-silver" data-k="name">NAFF CUP</h1>
+          <div class="hero-prize">
+            <div class="title-silver prize-label">PRIZE POOL</div>
+            <div class="title-teal prize" data-k="prizePool">TBD</div>
+          </div>
+          <p class="lead">Productora de eventos gamer y esports con sede en República Dominicana. Torneos, LAN parties y transmisiones en vivo para tu comunidad.</p>
+          <div class="cta-row" id="hero-cta"></div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="container">
+        <div class="stats" id="stats"></div>
+      </div>
+
+    </section>
+
+    <!-- ── Calendario ────────────────────────────────────────── -->
+    <section class="block" id="calendario">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Fechas</span>
+            <h2>Calendario</h2>
+          </div>
+        </div>
+        <div class="sched-tools">
+          <div class="tabs" id="sched-phases" style="margin:0"></div>
+          <label class="team-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="team-search" placeholder="Busca tu equipo…" aria-label="Buscar equipo" autocomplete="off">
+          </label>
+        </div>
+        <div id="schedule" data-swipe="sched-phases"></div>
+        <p class="notice" id="notice" hidden></p>
+      </div>
+    </section>
+
+    <!-- ── Resultados ────────────────────────────────────────── -->
+    <section class="block" id="resultados">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Tabla de posiciones</span>
+            <h2>Resultados</h2>
+          </div>
+        </div>
+        <div class="tabs phase-tabs" id="phase-tabs"></div>
+        <div class="tabs" id="result-tabs" role="tablist"></div>
+        <div class="panel corner" id="results" data-swipe="result-tabs"></div>
+        <p class="swipe-hint">Desliza la tabla para cambiar de grupo</p>
+      </div>
+    </section>
+
+    <div id="champions-root"></div>
+
+    <!-- ── Info del torneo ───────────────────────────────────── -->
+    <section class="block" id="info">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">El torneo</span>
+            <h2>NAFF CUP <em>abre sus puertas</em></h2>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="panel corner info-text reveal">
+            <p id="intro"></p>
+            <p class="quote">🎮 Cada partida se vive <b>como una gran final.</b></p>
+            <div class="chips" id="chips"></div>
+          </div>
+          <div class="panel prizes reveal">
+            <h3>Premiación</h3>
+            <div id="prizes"></div>
+            <div class="prize-total">
+              <span class="eyebrow" style="margin:0">Prize pool</span>
+              <b class="title-teal" data-k="prizePool">TBD</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Bienvenida (generador de imagen por equipo) ───────── -->
+    <section class="block" id="bienvenida">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Para los equipos</span>
+            <h2>Tu <em>bienvenida</em></h2>
+          </div>
+        </div>
+        <div class="welcome-grid">
+          <canvas id="wb-canvas" class="welcome-canvas" aria-label="Vista previa de la imagen de bienvenida"></canvas>
+          <div class="panel corner welcome-panel">
+            <p class="welcome-lead">Sube el logo de tu equipo y descarga tu imagen oficial de bienvenida a <b>NAFF EVENTS</b>, lista para publicar.</p>
+            <label class="welcome-drop" id="wb-drop">
+              <input type="file" id="wb-file" accept="image/*" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M5 20h14"/></svg>
+              <b>Elige o arrastra tu logo</b>
+              <span>PNG sin fondo se ve mejor</span>
+            </label>
+            <div class="field"><label for="wb-name">Nombre del equipo (opcional)</label><input id="wb-name" maxlength="28" placeholder="Ej: PHOENIX RISING" autocomplete="off"></div>
+            <div class="field"><label for="wb-size">Tamaño del logo</label><input id="wb-size" type="range" min="50" max="100" value="100"></div>
+            <p class="welcome-status" id="wb-status" role="status">Tu logo no se sube a ningún servidor: la imagen se crea en tu dispositivo.</p>
+            <div class="cta-row">
+              <button class="btn" type="button" id="wb-download" disabled>Descargar imagen</button>
+              <button class="btn ghost" type="button" id="wb-share" disabled>Compartir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Comunidad ─────────────────────────────────────────── -->
+    <section class="block" id="comunidad">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Mantente informado</span>
+            <h2>Comunidad</h2>
+          </div>
+        </div>
+        <div class="community" id="community"></div>
+      </div>
+    </section>
+
+    <!-- ── Sponsors ──────────────────────────────────────────── -->
+    <section class="block" id="sponsors">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Gracias a</span>
+            <h2>Sponsors</h2>
+          </div>
+        </div>
+        <div class="panel sponsors" aria-label="Sponsors de NAFF EVENTS">
+          <div class="sp-track" id="sp-track"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────────── -->
+  <footer>
+    <div class="container">
+      <div class="hashtags">#SOMOS<b>NAFF</b></div>
+      <div id="footer-ig"></div>
+      <div>© <span data-k="year">2026</span> NAFF EVENTS · <span data-k="tagline">Bring the hype</span></div>
+    </div>
+    <div class="container credit">
+      <a href="https://www.instagram.com/coach.nikoh/" target="_blank" rel="noopener" aria-label="Página creada por coach.nikoh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+        </svg>
+        <span>Página creada por <b>@coach.nikoh</b></span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ── Reglamento modal ──────────────────────────────────────── -->
+  <dialog class="rules-dialog" id="rules-dialog" aria-labelledby="rules-title">
+    <div class="rules-sheet">
+      <header class="rules-head">
+        <div>
+          <span class="eyebrow">NAFF EVENTS</span>
+          <h2 id="rules-title">Reglamento</h2>
+        </div>
+        <button class="rules-close" type="button" aria-label="Cerrar reglamento" data-close-rules>✕</button>
+      </header>
+      <div class="rules-body" id="rules-body"></div>
+      <footer class="rules-foot">
+        <button class="btn sm" type="button" data-close-rules>Entendido</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- ── Scripts ───────────────────────────────────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/config.js?v=1.1.0"></script>
+  <script src="assets/common.js?v=1.1.0"></script>
+  <script src="assets/download.js?v=1.1.0"></script>
+  <script src="assets/app.js?v=1.1.0"></script>
+  <script src="assets/welcome.js?v=1.1.0"></script>
+  <script src="assets/fx.js?v=1.1.0" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+  <script src="assets/react/ui.js?v=1.1.0"></script>
+  <script src="assets/react/effects.js?v=1.1.0"></script>
+  <script src="assets/react/mobile.js?v=1.1.0"></script>
+  <script src="assets/react/champions.js?v=1.1.0"></script>
+</body>
+</html>

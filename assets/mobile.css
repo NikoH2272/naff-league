@@ -1,0 +1,145 @@
+/* Móvil e interacciones. Se carga después de theme.css. */
+
+/* Transición suave entre páginas (los navegadores sin soporte la ignoran). */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
+/* ── Onda al tocar ──────────────────────────────────────────────── */
+.tab { position: relative; overflow: hidden; }
+.ripple {
+  position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: rgba(255,255,255,.45); pointer-events: none; animation: ripple .6s ease-out forwards;
+}
+@keyframes ripple { to { transform: scale(18); opacity: 0; } }
+
+[data-swipe] { touch-action: pan-y pinch-zoom; }
+.swipe-hint, .dock { display: none; }
+
+/* ── Barra inferior ─────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .dock {
+    display: flex; position: fixed; z-index: 45; padding: 6px;
+    left: max(10px, calc(50% - 260px)); right: max(10px, calc(50% - 260px));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    background: rgba(18,12,31,.88); border: 1px solid var(--glass-edge); border-radius: 20px;
+    -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+    box-shadow: 0 14px 40px rgba(0,0,0,.55);
+    animation: dock-in .5s var(--ease-drawer) backwards .2s;
+  }
+  @keyframes dock-in { from { transform: translateY(140%); } }
+  .dock-pill {
+    position: absolute; top: 6px; bottom: 6px; left: 6px; border-radius: 15px;
+    background: linear-gradient(120deg, var(--ultra), var(--neon));
+    transition: transform .4s var(--spring);
+  }
+  .dock-item {
+    position: relative; overflow: hidden; flex: 1; min-width: 0; min-height: 50px; border-radius: 15px;
+    display: grid; place-content: center; justify-items: center; gap: 2px;
+    color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .3px; transition: color .2s ease;
+  }
+  .dock-item svg { width: 21px; height: 21px; transition: transform .35s var(--spring); }
+  .dock-item.on { color: #fff; }
+  .dock-item.on svg { transform: translateY(-1px) scale(1.15); }
+  .dock-item:active svg { transform: scale(.85); }
+  /* Con el teclado abierto la barra estorba. */
+  body:has(input:not([type=range], [type=checkbox], [type=file]):focus) .dock { display: none; }
+
+  /* Áreas táctiles cómodas (mínimo 44 px). */
+  .tab, .btn.sm { min-height: 44px; }
+  .nav-toggle { width: 44px; height: 44px; }
+  .match .roster-btn, .rules-btn, .credit a { min-height: 44px; padding-block: 0; }
+  .pending-head .rules-btn { padding-inline: 4px; }
+
+  /* Menú: ☰ pasa a ✕ y los enlaces entran en cascada. */
+  .nav-toggle[aria-expanded="true"] { font-size: 0; }
+  .nav-toggle[aria-expanded="true"]::after { content: "✕"; display: block; font-size: 20px; animation: spin-in .3s var(--ease-out); }
+  @keyframes spin-in { from { transform: rotate(-90deg) scale(.5); opacity: 0; } }
+  .nav { max-height: calc(100dvh - 180px); overflow-y: auto; overscroll-behavior: contain; }
+  .nav.open a { animation: nav-item .35s var(--ease-out) backwards; }
+  .nav.open a:nth-child(2) { animation-delay: .03s; }
+  .nav.open a:nth-child(3) { animation-delay: .06s; }
+  .nav.open a:nth-child(4) { animation-delay: .09s; }
+  .nav.open a:nth-child(5) { animation-delay: .12s; }
+  .nav.open a:nth-child(6) { animation-delay: .15s; }
+  .nav.open a:nth-child(7) { animation-delay: .18s; }
+  .nav.open a:nth-child(8) { animation-delay: .21s; }
+  @keyframes nav-item { from { opacity: 0; transform: translateX(-18px); } }
+}
+
+@media (max-width: 640px) {
+  section.block { padding-top: 60px; }
+  .section-head { margin-bottom: 22px; }
+  .page { padding-top: 32px; }
+  footer { margin-top: 56px; }
+
+  /* Portada centrada y botones a lo ancho, al alcance del pulgar. */
+  .hero { padding-top: 40px; }
+  .hero-art { width: 64%; max-width: 260px; margin-bottom: 8px; }
+  .hero-copy { text-align: center; }
+  .hero-tags { justify-content: center; }
+  .hero p.lead { font-size: 16px; margin-inline: auto; }
+  .cta-row { display: grid; grid-template-columns: 1fr; }
+  .cta-row .btn { width: 100%; min-height: 52px; }
+  .stat { padding: 16px 8px; }
+
+  /* Pestañas deslizables, con ajuste. */
+  .tabs { scroll-snap-type: x proximity; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs .tab { scroll-snap-align: center; }
+
+  .gen-head b, .pending-head b { font-size: 22px; }
+  .gen-grid li { min-height: 48px; }
+
+  /* La tabla cabe completa, sin desplazamiento lateral. */
+  table.standings { min-width: 0; }
+  .standings th { padding: 10px 4px; font-size: 10px; letter-spacing: .5px; }
+  .standings td { padding: 10px 4px; font-size: 14px; overflow-wrap: anywhere; }
+  .standings th:first-child, .standings td:first-child { padding-left: 10px; }
+  .standings th:last-child, .standings td:last-child { padding-right: 10px; }
+  .standings .num { width: 1%; white-space: nowrap; }
+  .standings td.total { font-size: 20px; }
+  .pos-badge { width: 26px; height: 26px; font-size: 15px; }
+
+  /* Asa de la hoja del reglamento. */
+  .rules-head { position: relative; padding-top: 26px; touch-action: none; }
+  .rules-head::before {
+    content: ""; position: absolute; top: 9px; left: 50%; width: 44px; height: 5px; margin-left: -22px;
+    border-radius: 99px; background: rgba(196,181,253,.4);
+  }
+
+  /* Campeón primero. */
+  .podium > .p1, .podium > .p2, .podium > .p3 { order: 0; }
+  .podium .p1 { padding-block: 28px; }
+}
+
+@media (pointer: coarse) {
+  #resultados:has(#result-tabs .tab + .tab) .swipe-hint,
+  .h-results:has(#t-tables .tab + .tab) .swipe-hint { display: block; }
+  .swipe-hint { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+  /* El desenfoque en muchas tarjetas traba el desplazamiento en celulares. */
+  .panel, .stat, .row-card, .match, .social-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Respuesta al presionar, ya que no existe el hover. */
+  .social-card, .h-card, .match, .stat, .gen-grid li, .roster li { transition: transform .18s var(--ease-out), border-color .18s ease; }
+  .social-card:active, .h-card:active, .stat:active { transform: scale(.97); border-color: var(--neon); }
+  .gen-grid li:active, .roster li:active { transform: scale(.98); border-color: var(--neon); }
+}
+
+/* ── Animaciones de las vistas React ────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .h-grid > *, .podium > *, .nf-links > li { animation: pop-in .5s var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 10) * 70ms); }
+  .h-swap .standings tbody tr { animation: row-in .4s var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 12) * 40ms); }
+  .podium .p1 { animation-delay: .35s; }
+  .podium .p2 { animation-delay: .2s; }
+  .podium .p3 { animation-delay: .05s; }
+  .skeleton { animation: shimmer 1.3s linear infinite; }
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.95); } }
+@keyframes row-in { from { opacity: 0; transform: translateY(14px); } }
+/* En móvil la barra inferior ya lleva a Historial e Inicio. */
+@media (max-width: 1000px) { .topbar .container > .btn { display: none; } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.skeletons { display: grid; gap: 14px; }
+.skeleton {
+  height: 118px; border-radius: 24px 6px; border: 1px solid var(--glass-edge);
+  background: linear-gradient(100deg, rgba(139,44,245,.08) 35%, rgba(196,181,253,.18) 50%, rgba(139,44,245,.08) 65%) 0 0 / 300% 100%;
+}

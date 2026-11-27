@@ -1,0 +1,65 @@
+/* Panel admin v3: barra lateral fija, resumen y paneles de cristal. */
+body.admin { --side: 256px; }
+body.admin .topbar .container { max-width: none; width: calc(100% - 28px); }
+body.admin .admin-wrap { max-width: none; width: calc(100% - 28px); padding: 30px 0 110px; }
+body.admin .admin-layout { grid-template-columns: var(--side) minmax(0, 1fr); gap: 18px; }
+
+/* ── Barra lateral ─────────────────────────────────────────────── */
+body.admin .admin-menu { top: 86px; gap: 4px; max-height: calc(100vh - 180px); overflow-y: auto; align-content: start; }
+body.admin .admin-menu small { padding: 12px 12px 4px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--lav); opacity: .7; }
+body.admin .admin-menu button { display: flex; align-items: center; gap: 10px; border-radius: 14px 3px; border: 1px solid transparent; }
+body.admin .admin-menu button i { font-style: normal; width: 22px; text-align: center; }
+body.admin .admin-menu button.active {
+  color: #fff; border-color: var(--glass-edge);
+  background: linear-gradient(100deg, rgba(139,44,245,.55), rgba(217,70,239,.22));
+}
+body.admin .admin-pane { animation: pane-in .28s ease both; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(10px); } }
+body.admin .admin-pane h2 { font-weight: 700; text-transform: uppercase; font-size: 30px; }
+
+/* ── Campos ────────────────────────────────────────────────────── */
+body.admin :is(input, select, textarea):not([type=checkbox]):not([type=radio]):not([type=range]) {
+  background: rgba(7,5,13,.6); border: 1px solid var(--glass-edge); border-radius: 10px 3px;
+}
+body.admin :is(input, select, textarea):focus-visible { border-color: var(--neon); }
+body.admin .login { margin-top: 9vh; }
+
+/* ── Barra de guardado flotante ────────────────────────────────── */
+body.admin .savebar {
+  position: fixed; left: calc(var(--side) + 32px); right: 14px; bottom: 14px; margin: 0;
+  border: 1px solid var(--glass-edge); border-radius: 22px 5px; background: rgba(18,12,31,.88);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding-block: 10px;
+}
+body.admin .savebar .container { width: auto; max-width: none; padding-inline: 16px; }
+body.admin .savebar kbd { font-size: 12px; color: var(--lav); border: 1px solid var(--glass-edge); border-radius: 5px; padding: 1px 6px; }
+
+/* ── Resumen (React) ───────────────────────────────────────────── */
+.dash-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.dash-tiles button { cursor: pointer; text-align: left; padding: 16px; color: var(--text); font: inherit; }
+.dash-tiles button:hover, .dash-tiles button:focus-visible { border-color: var(--neon); }
+.dash-tiles b { display: block; font-family: var(--font-display); font-size: 36px; line-height: 1.1; }
+.dash-tiles span { color: var(--lav); font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; }
+.dash-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dash-bar { height: 8px; border-radius: 8px; background: rgba(196,181,253,.14); overflow: hidden; margin: 4px 0 14px; }
+.dash-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ultra), var(--neon)); }
+.dash-line { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.dash-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dash-check button { width: 100%; display: flex; gap: 10px; text-align: left; background: none; border: 1px solid var(--glass-edge); border-radius: 12px 3px; color: var(--text); font: inherit; padding: 9px 12px; cursor: pointer; }
+.dash-check button:hover { border-color: var(--neon); }
+.dash-check .ok { color: #4ade80; }
+.dash-check .todo { color: var(--gold); }
+
+@media (max-width: 900px) {
+  body.admin .admin-layout { grid-template-columns: minmax(0, 1fr); }
+  body.admin .admin-menu { position: static; max-height: none; display: flex; overflow-x: auto; }
+  body.admin .admin-menu small { display: none; }
+  body.admin .admin-menu button { flex: none; }
+  body.admin .savebar { left: 10px; right: 10px; bottom: 10px; }
+  body.admin .savebar kbd { display: none; }
+  body.admin .admin-wrap { padding-bottom: 160px; }
+  .dash-cols { grid-template-columns: 1fr; }
+  .dash-tiles { grid-template-columns: 1fr 1fr; }
+  .dash-line { flex-wrap: wrap; }
+}
+@media (max-width: 640px) { body.admin .topbar .container { height: auto; flex-wrap: wrap; padding-block: 8px; } #who { display: none; } }
+@media (prefers-reduced-motion: reduce) { body.admin .admin-pane { animation: none; } }

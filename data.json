@@ -1,0 +1,47 @@
+{
+  "tournament": {
+    "name": "NAFF CUP",
+    "tagline": "Bring the hype",
+    "game": "ESPORTS",
+    "year": "2026",
+    "server": "RD",
+    "platform": "Online + Final presencial",
+    "teams": 0,
+    "groups": 0,
+    "prizePool": "TBD",
+    "intro": "NAFF EVENTS nace en República Dominicana para llevar la escena gamer al siguiente nivel. Diseñamos, producimos y transmitimos competencias y eventos donde cada partida se vive como una gran final: escenario, luces, casters, overlays y comunidad.",
+    "heroImage": "assets/logo.png",
+    "state": "abierto",
+    "teamsPerGroup": 12,
+    "notice": "",
+    "rulesText": "Todos los jugadores deben estar registrados con su ID y nombre in-game antes del inicio.\nProhibido el uso de hacks, emuladores no autorizados o cualquier software externo.\nLos equipos deben presentarse 15 minutos antes de su partida. Tolerancia máxima de 10 minutos.\nEl respeto es obligatorio: insultos, toxicidad o discriminación pueden resultar en descalificación.\nLas decisiones de la organización y los árbitros son finales.\nLas capturas y pruebas de cada partida se envían al staff por el canal oficial.",
+    "clarificationsText": "Cada torneo publica su reglamento específico.\nPresentarse 15 minutos antes de la partida.",
+    "prohibitedText": "Hacks o software externo.\nEmuladores no autorizados.\nInsultos, toxicidad o discriminación.",
+    "rulesNote": "Las decisiones de la organización y los árbitros son finales."
+  },
+  "links": {
+    "instagram": "",
+    "instagramHandle": "",
+    "infoGroup": "https://wa.me/18094459689",
+    "infoGroupLabel": "WhatsApp NAFF",
+    "discord": "",
+    "registration": "https://wa.me/18094459689"
+  },
+  "prizes": [
+    {
+      "place": "1° Lugar",
+      "amount": "TBD"
+    },
+    {
+      "place": "2° Lugar",
+      "amount": "TBD"
+    },
+    {
+      "place": "3° Lugar",
+      "amount": "TBD"
+    }
+  ],
+  "schedule": [],
+  "results": [],
+  "sponsors": []
+}
