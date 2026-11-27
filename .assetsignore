@@ -1,0 +1,5 @@
+# Solo se publica la web: todo lo demás queda fuera.
+/*
+!/*.html
+!/data.json
+!/assets

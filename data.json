@@ -21,7 +21,7 @@
     "tagText": "Fase de octavos y cuartos: libre TAG.\nEn semifinal será obligatorio contar con un mínimo de 2/4 TAG.\nEn la final será obligatorio contar con 3/4 TAG.\nTodo jugador deberá estar registrado correctamente en la ficha del equipo.\nSe permite la participación de un jugador FFWS siempre que esté registrado y juegue desde la fase de octavos.\nLos jugadores FFWS que no estén registrados no podrán participar en las siguientes fases; de lo contrario se descontarán puntos.",
     "sanctionsIntro": "Se descontarán 5 puntos por sala/jugador por cada una de las siguientes infracciones:",
     "sanctionsText": "Contar con tres o menos jugadores en Discord.\nUtilizar jugadores que no estén en la ficha oficial.\nIncumplir con los requisitos de TAG.\nPresentarse en una casilla con tres o menos jugadores.\nSpam en chat de sala.",
-    "formatText": "Octavos de final: 144 equipos, 12 grupos. Clasifican 64 equipos por tabla general.\nCuartos de final: 96 equipos, 8 grupos. Clasifican 38 equipos por tabla general.\nSemifinal: 48 equipos, 4 grupos. Clasifican 12 equipos por tabla general.\nFinal: 12 equipos, 1 grupo. Esta etapa consta de una jornada, top 3 ganadores.",
+    "formatText": "Octavos de final: 144 equipos, 12 grupos. Clasifican 96 equipos por tabla general.\nCuartos de final: 96 equipos, 8 grupos. Clasifican 48 equipos por tabla general.\nSemifinal: 48 equipos, 4 grupos. Clasifican 12 equipos por tabla general.\nFinal: 12 equipos, 1 grupo. Esta etapa consta de una jornada, top 3 ganadores.",
     "pointsText": "12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0",
     "tiebreakText": "Mayor cantidad de Booyahs.\nMayor cantidad de kills.\nMejor posición en la última partida.",
     "welcomeImage": "",

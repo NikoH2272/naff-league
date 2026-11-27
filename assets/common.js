@@ -131,7 +131,7 @@ const NAFF = (() => {
     sanctionsText: "Contar con tres o menos jugadores en Discord.\nUtilizar jugadores que no estén en la ficha oficial.\nIncumplir con los requisitos de TAG.\nPresentarse en una casilla con tres o menos jugadores.\nSpam en chat de sala.",
     prohibitedText: "Uso de hacks o bugs.\nUso de emuladores, incluso mediante bypass.\nHacer team para beneficiar a alguno de los equipos.\nOfensas, faltas de respeto o comportamientos tóxicos hacia el staff.\nEl uso de emuladores llevará el veto del jugador y del equipo.\nLas faltas de respeto podrán ocasionar descalificación y veto.",
     rulesNote: "La organización no se hace responsable de los jugadores que no ingresen a la sala. Los equipos deben verificar que sus jugadores estén presentes antes del inicio de partida.",
-    formatText: "Octavos de final: 144 equipos, 12 grupos. Clasifican 64 equipos por tabla general.\nCuartos de final: 96 equipos, 8 grupos. Clasifican 38 equipos por tabla general.\nSemifinal: 48 equipos, 4 grupos. Clasifican 12 equipos por tabla general.\nFinal: 12 equipos, 1 grupo. Esta etapa consta de una jornada, top 3 ganadores.",
+    formatText: "Octavos de final: 144 equipos, 12 grupos. Clasifican 96 equipos por tabla general.\nCuartos de final: 96 equipos, 8 grupos. Clasifican 48 equipos por tabla general.\nSemifinal: 48 equipos, 4 grupos. Clasifican 12 equipos por tabla general.\nFinal: 12 equipos, 1 grupo. Esta etapa consta de una jornada, top 3 ganadores.",
     pointsText: "12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0",
     tiebreakText: "Mayor cantidad de Booyahs.\nMayor cantidad de kills.\nMejor posición en la última partida.",
   };
