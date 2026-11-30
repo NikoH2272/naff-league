@@ -16,7 +16,7 @@ const context = vm.createContext({
 vm.runInContext(common + '\nglobalThis.shared = NAFF;', context);
 vm.runInContext(`
   const { STATES, PHASES } = NAFF;
-  const SPONSOR_SLOTS = 18;
+  const SPONSOR_SLOTS = 21;
   ${source.slice(source.indexOf('  const uuid ='), source.indexOf('  const TOKEN_KEY'))}
   globalThis.helpers = { uuid, normalize };
 `, context);
@@ -30,7 +30,7 @@ test('initializes missing or malformed data without randomUUID', () => {
     const result = normalize(input);
     assert.equal(result.tournament.state, 'abierto');
     assert.equal(result.tournament.rulesText, context.shared.DEFAULT_RULES.rulesText);
-    assert.equal(result.sponsors.length, 18);
+    assert.equal(result.sponsors.length, 21);
     assert.ok(result.sponsors.every(s => uuidPattern.test(s.id)));
     assert.equal(result.results.length, 0);
   }
@@ -60,7 +60,7 @@ test('preserves valid data, extra sponsors and identifiers across repeated norma
   const input = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
   input.tournament.rulesText = '';
   input.results = [{ id: uuid(), title: 'Grupo A', phase: 'Final', rows: [{ id: uuid(), team: 'Team A', kills: 9 }] }];
-  input.sponsors = Array.from({ length: 20 }, () => ({ id: uuid(), name: 'Sponsor', logo: '', url: '' }));
+  input.sponsors = Array.from({ length: 23 }, () => ({ id: uuid(), name: 'Sponsor', logo: '', url: '' }));
   const original = JSON.stringify(input);
   assert.equal(JSON.stringify(normalize(input)), original);
   assert.equal(JSON.stringify(normalize(input)), original);

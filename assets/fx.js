@@ -20,7 +20,7 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  const STAGGER = [".timeline", ".roster", ".gen-grid", ".standings tbody", ".stats", "#prizes", ".chips", ".sp-track", "#result-tabs", "#sched-phases", "#phase-tabs"];
+  const STAGGER = [".timeline", ".roster", ".gen-grid", ".standings tbody", ".stats", "#prizes", ".chips", "#result-tabs", "#sched-phases", "#phase-tabs"];
   const applyStagger = () => {
     document.querySelectorAll(STAGGER.join(",")).forEach((p) => {
       p.classList.add("stagger");

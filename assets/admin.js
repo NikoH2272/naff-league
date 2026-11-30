@@ -1,7 +1,7 @@
 (() => {
   const { esc, total, sb, must, PHASES, STATES, generalRows, sortRows } = NAFF;
   const $ = (s) => document.querySelector(s);
-  const SPONSOR_SLOTS = 18;
+  const SPONSOR_SLOTS = 21;
   const ROLES = [["editor", "Editor"], ["admin", "Admin"]];
   const STATUS = [["proximo", "Próximo"], ["envivo", "En vivo"], ["finalizado", "Finalizado"]];
 

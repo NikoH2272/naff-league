@@ -316,17 +316,15 @@
   if (safeUrl(L.instagram)) $("#footer-ig").innerHTML = `<a href="${esc(L.instagram)}" target="_blank" rel="noopener">${esc(L.instagramHandle || "Instagram")}</a>`;
 
   const sponsors = (data.sponsors || []).filter((s) => s.name || s.logo);
-  const item = (s, dup) => {
+  // Cuadrícula base; react/sponsors.js la convierte en pasarela animada.
+  const item = (s) => {
     const img = safeImg(s.logo), url = safeUrl(s.url);
-    const inner = img ? `<img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" draggable="false">` : `<span>${esc(s.name)}</span>`;
-    const attrs = `class="sp-item${dup ? " dup" : ""}" title="${esc(s.name)}"${dup ? ' aria-hidden="true" tabindex="-1"' : ""}`;
+    const inner = `<span class="sp-face">${img ? `<img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy">` : esc(s.name)}</span>`;
+    const attrs = `class="sp-item" title="${esc(s.name)}"`;
     return url ? `<a ${attrs} href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div ${attrs}>${inner}</div>`;
   };
-  const track = $("#sp-track");
   if (sponsors.length) {
-    track.innerHTML = sponsors.map((s) => item(s, false)).join("") + sponsors.map((s) => item(s, true)).join("");
-    track.style.setProperty("--sp-duration", `${Math.max(20, sponsors.length * 3.2)}s`);
-    if (sponsors.length < 2) track.classList.add("static");
+    $("#sp-track").innerHTML = sponsors.map(item).join("");
   } else {
     document.getElementById("sponsors")?.closest("section")?.remove();
   }
