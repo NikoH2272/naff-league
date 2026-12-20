@@ -132,6 +132,38 @@
 
   // Lo usa el panel de historial (React) para no guardar un torneo con cambios sin publicar.
   window.NAFF_ADMIN = { isDirty: () => dirty, reload: () => boot(), data: () => data };
+  // Prepara el panel para un torneo nuevo: vacía equipos y puntos (conserva grupos, fases,
+  // premios y patrocinadores), deja el cronograma en "Próximo" y abre inscripciones.
+  // Nada se publica hasta pulsar «Guardar cambios». El torneo anterior sigue en el historial.
+  window.NAFF_ADMIN.newTournament = () => {
+    data.results.forEach((g, gi) => {
+      g.rows = emptyRows(Math.max(g.rows.length, 1));
+      touch(gi);
+    });
+    data.schedule.forEach((m) => { m.status = "proximo"; });
+    data.tournament.state = "abierto";
+    renderAll(); markDirty();
+    toast("Torneo nuevo preparado. Revisa y pulsa Guardar cambios.");
+  };
+  // Puente para assets/ia.js (lectura de capturas).
+  Object.assign(window.NAFF_ADMIN, {
+    token: () => token,
+    group: (id) => data?.results.find((g) => g.id === id),
+    apply(id, updates, replace) {
+      const gi = data.results.findIndex((g) => g.id === id);
+      if (gi < 0) return toast("Ese grupo ya no existe", true);
+      const rows = data.results[gi].rows;
+      if (replace) rows.forEach((r) => { r.kills = r.placement = r.booyahs = r.lastPos = 0; });
+      updates.forEach((u) => {
+        const r = rows.find((x) => x.id === u.id);
+        if (!r) return;
+        ["kills", "placement", "booyahs"].forEach((k) => { r[k] = (Number(r[k]) || 0) + u[k]; });
+        r.lastPos = u.lastPos;
+      });
+      touch(gi); renderResults(); markDirty();
+      toast(`${updates.length} equipos actualizados. Pulsa Guardar cambios.`);
+    },
+  });
   // Avisa al panel "Resumen" de que los datos cambiaron.
   const notify = () => dispatchEvent(new Event("naff:data"));
 
@@ -409,6 +441,7 @@
           <button class="btn ghost sm" data-addrow="${i}">+ Equipo</button>
           <button class="btn ghost sm" data-paste="${i}">Pegar equipos</button>
           <button class="btn ghost sm" data-sort="${i}">Ordenar por total</button>
+          <button class="btn sm" data-ai="${esc(r.id)}">Resultados con IA</button>
           <span class="hint" style="margin:0">${r.rows.length} equipos${r.updated ? " · Actualizado: " + esc(r.updated) : ""}</span>
         </div>
         <div data-pastebox="${i}" hidden style="margin-top:10px">

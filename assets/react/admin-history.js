@@ -46,8 +46,23 @@
       catch (err) { setMsg({ err: true, text: err.message }); }
     };
 
+    const startNew = () => {
+      if (window.NAFF_ADMIN?.isDirty()) return setMsg({ err: true, text: "Primero pulsa «Guardar cambios»: hay cambios sin publicar." });
+      const finished = window.NAFF_ADMIN?.data()?.tournament?.state === "finalizado";
+      const warn = finished
+        ? "¿Activar un torneo nuevo?\n\nSe vacían equipos y puntos y se abren las inscripciones. El torneo anterior queda en el historial."
+        : "⚠ El torneo actual NO está finalizado.\nSi continúas, sus equipos y puntos se vaciarán sin quedar en el historial.\n\n¿Activar un torneo nuevo igual?";
+      if (!confirm(warn)) return;
+      window.NAFF_ADMIN.newTournament();
+      setMsg({ text: "Torneo nuevo preparado. Pulsa «Guardar cambios» para publicarlo." });
+    };
+
     return html`
       <div>
+        <div className="row-card">
+          <button className="btn" type="button" id="new-tournament" onClick=${startNew}>＋ Activar torneo nuevo</button>
+          <p className="hint">Úsalo cuando el torneo ya esté finalizado y guardado abajo. Vacía equipos y puntos, reinicia el cronograma y abre inscripciones; premios y patrocinadores se conservan. No se publica hasta guardar.</p>
+        </div>
         <form className="row-card" onSubmit=${save}>
           <div className="field">
             <label htmlFor="h-title">Nombre con el que quedará en el historial</label>
