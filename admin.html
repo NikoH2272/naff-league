@@ -48,6 +48,7 @@
         <small>Torneo</small>
         <button data-p="general"><i aria-hidden="true">⚙</i>Estado y general</button>
         <button data-p="schedule"><i aria-hidden="true">🗓</i>Cronograma</button>
+        <button data-p="flash"><i aria-hidden="true">⚡</i>Relámpagos</button>
         <button data-p="results"><i aria-hidden="true">📊</i>Resultados</button>
         <button data-p="web"><i aria-hidden="true">👁</i>Secciones y bienvenida</button>
         <button data-p="history"><i aria-hidden="true">🏆</i>Finalizar e historial</button>
@@ -120,6 +121,12 @@
           <div id="sched-list"></div>
         </section>
 
+        <section class="panel corner admin-pane" id="p-flash">
+          <h2>Torneos relámpago</h2><p class="hint">Eventos de pago con semifinal y final. Activa el que quieras mostrar y pulsa <b>Guardar cambios</b>. El WhatsApp y el método de pago serán públicos.</p>
+          <div id="flash-list"></div>
+          <button class="btn ghost sm" type="button" id="add-flash">+ Nuevo relámpago</button>
+        </section>
+
         <section class="panel corner admin-pane" id="p-results">
           <h2>Resultados</h2><p class="hint"><b>Total = Kills + P.P − Sanciones.</b> En la web se ordena sola y solo aparecen los equipos con nombre. "Clasifican" marca cuántos pasan a la siguiente fase.</p>
           <div class="phase-filter" id="phase-filter"></div>
@@ -179,7 +186,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="assets/config.js?v=1.4.0"></script>
   <script src="assets/common.js?v=1.4.0"></script>
-  <script src="assets/admin.js?v=1.5.1"></script>
+  <script src="assets/admin.js?v=1.6.0"></script>
   <script src="assets/ia/core.js?v=1.5.0"></script>
   <script src="assets/ia/calculator.js?v=1.5.0"></script>
   <script src="assets/ia.js?v=1.5.0"></script>

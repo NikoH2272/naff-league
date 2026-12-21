@@ -156,3 +156,10 @@ h1, h2, h3, h4 { font-weight: 700; }
   .hero-art:has(.ph-hero:not([hidden]))::before { display: none; }
   .ph-hero { aspect-ratio: auto; margin: 0; padding: 26px 18px; }
 }
+
+/* Relámpagos */
+.flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 420px)); justify-content: center; gap: 18px; }
+.flash-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.flash-card img { width: 100%; border-radius: 10px; }
+.flash-card h3, .flash-card p { margin: 0; }
+.flash-card .pay { white-space: pre-line; }

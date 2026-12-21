@@ -97,6 +97,7 @@
     d.schedule = records(d.schedule);
     d.results = records(d.results);
     d.sponsors = records(d.sponsors);
+    if (d.tournament.flash !== undefined) d.tournament.flash = records(d.tournament.flash);
     d.tournament.state = Object.prototype.hasOwnProperty.call(STATES, d.tournament.state) ? d.tournament.state : "abierto";
     Object.keys(NAFF.DEFAULT_RULES).forEach((k) => {
       if (typeof d.tournament[k] !== "string") d.tournament[k] = NAFF.DEFAULT_RULES[k];
@@ -509,7 +510,31 @@
     } catch (err) { toast(err.message, true); }
   });
 
-  function renderAll() { renderGeneral(); renderPrizes(); renderSchedule(); renderResults(); renderSponsors(); notify(); }
+  // Torneos relámpago (semifinal + final). Se guardan dentro de `tournament`, sin cambios en la base.
+  const FLASH_FIELDS = [
+    ["name", "Nombre del relámpago", { ph: "Relámpago viernes" }],
+    ["price", "Inscripción", { ph: "5 USD por equipo" }],
+    ["prize", "Premio", { ph: "50 USD" }],
+    ["semiDate", "Semifinal: fecha", { type: "date" }],
+    ["semiTime", "Semifinal: hora (RD)", { type: "time" }],
+    ["finalDate", "Final: fecha", { type: "date" }],
+    ["finalTime", "Final: hora (RD)", { type: "time" }],
+    ["phone", "WhatsApp del organizador", { type: "tel", ph: "+1 809 000 0000" }],
+  ];
+  function renderFlash() {
+    $("#flash-list").innerHTML = (data.tournament.flash || []).map((f, i) => `
+      <div class="row-card">
+        <div class="row-head"><b>Relámpago ${i + 1}</b>
+          <label class="switch"><input type="checkbox" data-flashactive="${i}" ${f.active ? "checked" : ""}><span>Activo en la web</span></label>
+          <button class="btn danger sm" type="button" data-del="tournament.flash.${i}">Eliminar</button></div>
+        <div class="grid-2">${FLASH_FIELDS.map(([k, l, o]) => input(`tournament.flash.${i}.${k}`, l, o)).join("")}</div>
+        <div class="field"><label>Método de pago</label><textarea data-bind="tournament.flash.${i}.payment" rows="3" placeholder="Banco, PayPal, Nequi… y a nombre de quién">${esc(f.payment || "")}</textarea></div>
+        <div class="field"><label>Publicidad (imagen)</label><input type="file" accept="image/*" data-flashimg="${i}">
+          ${f.image ? `<img src="${esc(f.image)}" alt="" style="max-width:180px;border-radius:10px;margin-top:8px">` : ""}</div>
+      </div>`).join("") || `<p class="hint">Todavía no hay relámpagos.</p>`;
+  }
+
+  function renderAll() { renderGeneral(); renderPrizes(); renderSchedule(); renderResults(); renderSponsors(); renderFlash(); notify(); }
 
   function parseTeams(text) {
     return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -594,6 +619,22 @@
     if (el.dataset.section !== undefined) {
       data.tournament.sections[el.dataset.section] = el.checked;
       markDirty();
+    }
+    if (el.dataset.flashactive !== undefined) {
+      data.tournament.flash[el.dataset.flashactive].active = el.checked;
+      markDirty();
+    }
+    if (el.dataset.flashimg !== undefined && el.files?.[0]) {
+      el.disabled = true;
+      try {
+        toast("Subiendo imagen…");
+        // Reutiliza la carpeta "hero": es de las permitidas por naff_staff_upload_ticket.
+        data.tournament.flash[el.dataset.flashimg].image = await uploadImage(el.files[0], 1200, "hero");
+        renderFlash(); markDirty();
+      } catch (err) {
+        toast(err.message, true);
+        el.disabled = false;
+      }
     }
     if (el.dataset.visible !== undefined) {
       data.schedule[el.dataset.visible].visible = el.checked;
@@ -714,6 +755,10 @@
   $("#welcome-clear").addEventListener("click", () => {
     data.tournament.welcomeImage = "";
     renderWelcome(); markDirty();
+  });
+  $("#add-flash").addEventListener("click", () => {
+    (data.tournament.flash ||= []).push({ id: uuid(), active: false, name: "", price: "", prize: "", semiDate: "", semiTime: "", finalDate: "", finalTime: "", phone: "", payment: "", image: "" });
+    renderFlash(); markDirty();
   });
   $("#add-prize").addEventListener("click", () => {
     data.prizes.push({ place: `${data.prizes.length + 1}° Lugar`, amount: "" });

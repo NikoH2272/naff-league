@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css?v=1.4.0">
-  <link rel="stylesheet" href="assets/theme.css?v=1.4.0">
+  <link rel="stylesheet" href="assets/theme.css?v=1.5.0">
   <link rel="stylesheet" href="assets/mobile.css?v=1.4.0">
   <link rel="stylesheet" href="assets/hero.css?v=1.4.0">
   <script defer src="/assets/cookie-consent.js"></script>
@@ -30,6 +30,7 @@
       </a>
       <button class="nav-toggle" aria-label="Menú" aria-expanded="false">☰</button>
       <nav class="nav">
+        <a href="#relampagos" id="flash-link" hidden>Relámpagos</a>
         <a href="#calendario">Calendario</a>
         <a href="#resultados">Resultados</a>
         <a href="#formato">Formato</a>
@@ -70,6 +71,19 @@
       <p class="poster-tags"><span>#GO<b>NAFF</b></span> <span>#SOMOS<b>NAFFEVENTS</b></span></p>
     </section>
     <div class="container"><div class="stats" id="stats"></div></div>
+
+    <!-- ── Relámpagos (se muestra solo si hay alguno activo) ─── -->
+    <section class="block" id="relampagos" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Semifinal y final</span>
+            <h2>Relámpagos</h2>
+          </div>
+        </div>
+        <div class="flash-grid" id="flash-events"></div>
+      </div>
+    </section>
 
     <!-- ── Calendario ────────────────────────────────────────── -->
     <section class="block" id="calendario">
@@ -260,7 +274,7 @@
   <script src="assets/config.js?v=1.4.0"></script>
   <script src="assets/common.js?v=1.4.0"></script>
   <script src="assets/download.js?v=1.4.0"></script>
-  <script src="assets/app.js?v=1.4.0"></script>
+  <script src="assets/app.js?v=1.5.0"></script>
   <script src="assets/welcome.js?v=1.4.0"></script>
   <script src="assets/fx.js?v=1.4.0" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>

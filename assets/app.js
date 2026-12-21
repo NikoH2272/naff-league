@@ -48,6 +48,32 @@
     : `<a class="btn ghost" href="#calendario">Ver cronograma</a>`);
   $("#hero-cta").innerHTML = cta.join("");
 
+  // Relámpagos activos (semifinal + final) con publicidad, pago y WhatsApp del organizador.
+  const flash = (Array.isArray(t.flash) ? t.flash : []).filter((f) => f && f.active);
+  if (flash.length) {
+    const when = (label, d, h) => {
+      const day = d ? new Date(`${d}T12:00:00`).toLocaleDateString("es", { weekday: "short", day: "numeric", month: "short" }) : "Por anunciar";
+      const times = localTimes(h).map((x) => `${x.name} ${x.label}`).join(" · ");
+      return `<p><b>${label}:</b> ${esc(day)}${times ? `<br><small>${esc(times)}</small>` : ""}</p>`;
+    };
+    $("#flash-events").innerHTML = flash.map((f) => {
+      const phone = String(f.phone || "").replace(/\D/g, "");
+      const msg = encodeURIComponent(`Hola, quiero inscribir mi equipo en ${f.name || "el relámpago"}`);
+      return `<article class="panel flash-card">
+        ${safeImg(f.image) ? `<img src="${esc(f.image)}" alt="Publicidad de ${esc(f.name || "relámpago")}" loading="lazy">` : ""}
+        <h3>⚡ ${esc(f.name || "Relámpago")}</h3>
+        ${f.price ? `<p><b>Inscripción:</b> ${esc(f.price)}</p>` : ""}
+        ${f.prize ? `<p><b>Premio:</b> ${esc(f.prize)}</p>` : ""}
+        ${when("Semifinal", f.semiDate, f.semiTime)}
+        ${when("Final", f.finalDate, f.finalTime)}
+        ${f.payment ? `<p class="pay"><b>Método de pago:</b>\n${esc(f.payment)}</p>` : ""}
+        ${phone ? `<a class="btn" href="https://wa.me/${phone}?text=${msg}" target="_blank" rel="noopener">${ICONS.whatsapp} Inscribirme por WhatsApp</a>` : ""}
+      </article>`;
+    }).join("");
+    $("#relampagos").hidden = false;
+    $("#flash-link").hidden = false;
+  }
+
   $("#stats").innerHTML = [
     [t.teams || "—", "Equipos"],
     [t.groups || "—", "Grupos"],
