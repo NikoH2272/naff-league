@@ -1,8 +1,9 @@
+/*! © PROYECTN. Código propietario, no se permite copiarlo ni reproducirlo. */
 // NAFF · Lectura de resultados con IA (Claude Haiku).
 // La IA solo transcribe; el cruce jugador → casilla y los puntos los hace assets/ia/calculator.js.
 // Prompts y limpieza copiados de eventos-ia (PROYECTN): no cambiarlos sin volver a probar con capturas.
 //
-// Publicar:  supabase functions deploy naff-resultados-ia --no-verify-jwt --project-ref cgembfdnwcxgiqdeagbr
+// Publicar:  supabase functions deploy naff-resultados-ia --no-verify-jwt --project-ref ejgxcuveubgjbvdlnimr
 //   (--no-verify-jwt porque la web usa clave publishable; el acceso lo valida naff_staff_me)
 // Secreto:   ANTHROPIC_API_KEY
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -129,7 +130,7 @@ Deno.serve(async (req: Request) => {
     const { token, lobby, salas } = await req.json() as { token?: string; lobby?: ImagePart[]; salas?: ImagePart[][] };
     if (!token) throw new Error("Token requerido");
 
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { db: { schema: "dfs" } });
     const { error: sesion } = await sb.rpc("naff_staff_me", { p_token: token });
     if (sesion) throw new Error(sesion.message);
 
